@@ -1,0 +1,472 @@
+import { create } from 'zustand';
+import * as THREE from 'three';
+import { get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
+
+interface Projectile {
+  id: string;
+  position: [number, number, number];
+  velocity: [number, number, number];
+  type: 'mud' | 'snow' | 'slime' | 'water' | 'lasso';
+  color: string;
+  opacity: number;
+  viscosity: number;
+}
+
+export interface SavedModel {
+  id: string;
+  name: string;
+  data?: ArrayBuffer;
+}
+
+export interface SpawnedModel {
+  instanceId: string;
+  modelId: string;
+  url: string; // Object URL
+  position: [number, number, number];
+  behavior: 'idle' | 'wander' | 'flee' | 'struggle' | 'shivering' | 'panic';
+  physicsMode: 'kinematicPosition' | 'dynamic' | 'ragdoll';
+  appliedPoseId?: string;
+  scale: number;
+  boneScales?: { 
+      bust: number; glute: number; belly: number;
+      bustJiggle?: number; gluteJiggle?: number; bellyJiggle?: number;
+  };
+  boneOffsets?: {
+      bustX: number; bustY: number; bustZ: number;
+      gluteX: number; gluteY: number; gluteZ: number;
+      bellyX: number; bellyY: number; bellyZ: number;
+  };
+  morphs?: Record<string, number>;
+  availableMorphs?: string[];
+  availableBones?: { uuid: string, name: string, parentUuid?: string | null }[];
+  customBoneManipulations?: Record<string, { rotation?: [number, number, number], scale?: [number, number, number], position?: [number, number, number] }>;
+  yOffset?: number;
+  isPlayingAnimation?: boolean;
+}
+
+interface SavedPose {
+  id: string;
+  name: string;
+  rotations: Record<string, [number, number, number]>; // boneName -> euler angles
+}
+
+export interface ParticleData {
+  id: string;
+  position: [number, number, number];
+  type: 'snow_splash' | 'slime_splat' | 'water_splash' | 'mud_splat';
+  createdAt: number;
+  color?: string;
+  opacity?: number;
+}
+
+interface SandboxState {
+  // ... existing fields untouched ...
+  particles: ParticleData[];
+  addParticles: (position: [number, number, number], type: ParticleData['type'], color?: string, opacity?: number) => void;
+  removeParticle: (id: string) => void;
+
+  isMenuOpen: boolean;
+  setIsMenuOpen: (open: boolean) => void;
+
+  mode: 'throw' | 'grab' | 'pose';
+  setMode: (mode: 'throw' | 'grab' | 'pose') => void;
+  
+  transformMode: 'translate' | 'rotate' | 'scale';
+  setTransformMode: (mode: 'translate' | 'rotate' | 'scale') => void;
+  
+  selectedBoneUUID: string | null;
+  setSelectedBoneUUID: (uuid: string | null) => void;
+  
+  savedPoses: SavedPose[];
+  savePose: (name: string, rotations: Record<string, [number, number, number]>) => void;
+  loadPoses: () => Promise<void>;
+  
+  projectileType: 'mud' | 'snow' | 'slime' | 'water' | 'lasso';
+  setProjectileType: (type: 'mud' | 'snow' | 'slime' | 'water' | 'lasso') => void;
+  
+  projectileColor: string;
+  setProjectileColor: (color: string) => void;
+  
+  projectileViscosity: number;
+  setProjectileViscosity: (v: number) => void;
+  
+  projectileTransparency: number;
+  setProjectileTransparency: (t: number) => void;
+  
+  gravity: number;
+  setGravity: (g: number) => void;
+  
+  projectiles: Projectile[];
+  addProjectile: (p: Projectile) => void;
+  removeProjectile: (id: string) => void;
+  clearProjectiles: () => void;
+
+  savedModels: SavedModel[];
+  objectUrlCache: Record<string, string>; // Maps modelId -> ObjectURL
+
+  loadSavedModels: () => Promise<void>;
+  addSavedModel: (file: File) => Promise<void>;
+  clearSavedModels: () => Promise<void>;
+
+  spawnedModels: SpawnedModel[];
+  spawnModel: (modelId: string) => void;
+  updateSpawnedModelBehavior: (instanceId: string, behavior: 'idle' | 'wander' | 'flee' | 'struggle' | 'shivering' | 'panic') => void;
+  updateSpawnedModelPhysicsMode: (instanceId: string, physicsMode: 'kinematicPosition' | 'dynamic' | 'ragdoll') => void;
+  updateSpawnedModelScale: (instanceId: string, scale: number) => void;
+  updateSpawnedModelYOffset: (instanceId: string, yOffset: number) => void;
+  updateSpawnedModelBoneScales: (instanceId: string, part: 'bust' | 'glute' | 'belly' | 'bustJiggle' | 'gluteJiggle' | 'bellyJiggle', value: number) => void;
+  updateSpawnedModelBoneOffsets: (instanceId: string, offsets: Partial<NonNullable<SpawnedModel['boneOffsets']>>) => void;
+  updateSpawnedModelMorphs: (instanceId: string, morphName: string, value: number) => void;
+  updateSpawnedModelAvailableMorphs: (instanceId: string, morphs: string[]) => void;
+  updateSpawnedModelAvailableBones: (instanceId: string, bones: { uuid: string, name: string }[]) => void;
+  updateSpawnedModelCustomBone: (instanceId: string, boneName: string, prop: 'rotation'|'scale'|'position', value: [number, number, number]) => void;
+  updateSpawnedModelPose: (instanceId: string, poseId: string) => void;
+  toggleSpawnedModelAnimation: (instanceId: string) => void;
+  removeSpawnedModel: (instanceId: string) => void;
+  clearSpawnedModels: () => void;
+  saveScene: () => void;
+  loadSceneFromFile: (file: File) => Promise<void>;
+  
+  dofEnabled: boolean;
+  setDofEnabled: (enabled: boolean) => void;
+  dofFocus: number;
+  setDofFocus: (focus: number) => void;
+  dofAperture: number;
+  setDofAperture: (aperture: number) => void;
+  
+  showDebugWeights: boolean;
+  setShowDebugWeights: (show: boolean) => void;
+  
+  ambientLight: number;
+  setAmbientLight: (v: number) => void;
+  dirLight: number;
+  setDirLight: (v: number) => void;
+}
+
+export const useSandboxStore = create<SandboxState>((set, getStore) => ({
+  dofEnabled: false,
+  setDofEnabled: (enabled) => set({ dofEnabled: enabled }),
+  dofFocus: 5,
+  setDofFocus: (f) => set({ dofFocus: f }),
+  dofAperture: 0.05,
+  setDofAperture: (a) => set({ dofAperture: a }),
+  showDebugWeights: false,
+  setShowDebugWeights: (s) => set({ showDebugWeights: s }),
+  ambientLight: 0.5,
+  setAmbientLight: (v) => set({ ambientLight: v }),
+  dirLight: 1.5,
+  setDirLight: (v) => set({ dirLight: v }),
+  particles: [],
+  addParticles: (position, type, color, opacity) => {
+    const p: ParticleData = { id: Math.random().toString(36).substring(7), position, type, createdAt: Date.now(), color, opacity };
+    set((state) => ({ particles: [...state.particles, p] }));
+    // Auto cleanup after 2 seconds
+    setTimeout(() => {
+       set((state) => ({ particles: state.particles.filter(x => x.id !== p.id) }));
+    }, 2000);
+  },
+  removeParticle: (id) => set((state) => ({ particles: state.particles.filter(p => p.id !== id) })),
+  
+  isMenuOpen: false,
+  setIsMenuOpen: (open) => set({ isMenuOpen: open }),
+
+  mode: 'throw',
+  setMode: (mode) => set({ mode, selectedBoneUUID: null }), // Clear selection on mode switch
+
+  transformMode: 'rotate',
+  setTransformMode: (mode) => set({ transformMode: mode }),
+
+  selectedBoneUUID: null,
+  setSelectedBoneUUID: (uuid) => set({ selectedBoneUUID: uuid }),
+  
+  savedPoses: [],
+  savePose: async (name, rotations) => {
+    const newPose = { id: Math.random().toString(36).substring(7), name, rotations };
+    const poses = [...getStore().savedPoses, newPose];
+    set({ savedPoses: poses });
+    await idbSet('sandbox_poses', poses);
+  },
+  loadPoses: async () => {
+    try {
+      const poses = await idbGet<SavedPose[]>('sandbox_poses');
+      if (poses && Array.isArray(poses)) {
+        set({ savedPoses: poses });
+      }
+    } catch(e) {}
+  },
+
+  projectileType: 'mud',
+  setProjectileType: (type) => set({ projectileType: type }),
+
+  projectileColor: '#5c4033', // Default mud brown
+  setProjectileColor: (color) => set({ projectileColor: color }),
+  
+  projectileViscosity: 0.5,
+  setProjectileViscosity: (v) => set({ projectileViscosity: v }),
+  
+  projectileTransparency: 1.0,
+  setProjectileTransparency: (t) => set({ projectileTransparency: t }),
+  
+  gravity: -9.81,
+  setGravity: (g) => set({ gravity: g }),
+
+  projectiles: [],
+  addProjectile: (p) => set((state) => ({ projectiles: [...state.projectiles, p] })),
+  removeProjectile: (id) => set((state) => ({ projectiles: state.projectiles.filter(p => p.id !== id) })),
+  clearProjectiles: () => set({ projectiles: [] }),
+
+  savedModels: [],
+  objectUrlCache: {},
+
+  loadSavedModels: async () => {
+    try {
+      const models = await idbGet<SavedModel[]>('sandbox_models');
+      if (models && Array.isArray(models)) {
+        // Hydrate object URLs for saved models
+        const newUrlCache: Record<string, string> = { ...getStore().objectUrlCache };
+        let hasInvalidData = false;
+        
+        for (const model of models) {
+           if (!newUrlCache[model.id]) {
+              let storedData: ArrayBuffer | Blob | undefined = model.data;
+              if (!storedData) {
+                  // Fallback to fetch from new decoupled keys
+                  storedData = await idbGet<ArrayBuffer | Blob>('sandbox_model_data_' + model.id) || undefined;
+              }
+              
+              if (storedData) {
+                 // Check if it's a File/Blob or ArrayBuffer
+                 const isBlobObj = typeof Blob !== 'undefined' && storedData instanceof Blob;
+                 const byteLength = isBlobObj ? (storedData as Blob).size : (storedData as ArrayBuffer).byteLength;
+
+                 if (byteLength > 0) {
+                     const finalBlob = isBlobObj ? (storedData as Blob) : new Blob([storedData as ArrayBuffer], { type: 'model/gltf-binary' });
+                     newUrlCache[model.id] = URL.createObjectURL(finalBlob);
+                 } else {
+                     hasInvalidData = true;
+                 }
+              } else {
+                 hasInvalidData = true;
+              }
+           }
+           // Delete the array buffer from memory to prevent Out of Memory crashes with large GLB files
+           delete model.data;
+        }
+        
+        const validModels = models.filter(m => newUrlCache[m.id]);
+
+        set({ savedModels: validModels, objectUrlCache: newUrlCache });
+        
+        // Also rehydrate spawned models if they exist in a separate key
+        const spawned = await idbGet<SpawnedModel[]>('sandbox_scene');
+        if (spawned && Array.isArray(spawned)) {
+            const validSpawned = spawned.map(s => ({
+                ...s,
+                url: newUrlCache[s.modelId] || s.url
+            })).filter(s => !!newUrlCache[s.modelId]);
+            set({ spawnedModels: validSpawned });
+            if (hasInvalidData) {
+                idbSet('sandbox_scene', validSpawned).catch(console.error);
+            }
+        }
+        
+        if (hasInvalidData) {
+            idbSet('sandbox_models', validModels).catch(console.error);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load models', e);
+    }
+  },
+  addSavedModel: async (file: File) => {
+    const buffer = await file.arrayBuffer();
+    const newModel: SavedModel = {
+      id: Math.random().toString(36).substring(7),
+      name: file.name
+    };
+    
+    // Save ArrayBuffer independently to IDB to avoid IOError from writing Blobs
+    await idbSet('sandbox_model_data_' + newModel.id, buffer);
+    
+    const updatedModels = [...getStore().savedModels, newModel];
+    
+    set({ savedModels: updatedModels });
+    
+    try {
+        await idbSet('sandbox_models', updatedModels);
+    } catch(err) {
+        console.error("Failed to save model schema to IDB:", err);
+    }
+    
+    const blob = new Blob([buffer], { type: 'model/gltf-binary' });
+    const url = URL.createObjectURL(blob);
+    set((state) => ({ objectUrlCache: { ...state.objectUrlCache, [newModel.id]: url } }));
+  },
+  clearSavedModels: async () => {
+    const cache = getStore().objectUrlCache;
+    Object.values(cache).forEach(url => URL.revokeObjectURL(url));
+    const store = getStore();
+    for (const model of store.savedModels) {
+        await idbDel('sandbox_model_data_' + model.id).catch(() => {});
+    }
+    set({ savedModels: [], objectUrlCache: {} });
+    await idbDel('sandbox_models');
+  },
+
+  spawnedModels: [],
+  spawnModel: (modelId: string) => {
+    const store = getStore();
+    const model = store.savedModels.find(m => m.id === modelId);
+    if (!model) return;
+    
+    let url = store.objectUrlCache[modelId];
+    if (!url) {
+      const blob = new Blob([model.data], { type: 'model/gltf-binary' });
+      url = URL.createObjectURL(blob);
+      set((state) => ({ objectUrlCache: { ...state.objectUrlCache, [modelId]: url } }));
+    }
+    
+    // Spawn at 0, 5, 0 + slight random offset to prevent merging completely
+    const offset = Math.random() * 2 - 1;
+    const newSpawn: SpawnedModel = {
+      instanceId: Math.random().toString(36).substring(7),
+      modelId,
+      url,
+      position: [offset, 5, offset],
+      behavior: 'idle',
+      physicsMode: 'dynamic',
+      scale: 1
+    };
+    
+    set((state) => ({ spawnedModels: [...state.spawnedModels, newSpawn] }));
+  },
+  updateSpawnedModelBehavior: (instanceId: string, behavior: 'idle' | 'wander' | 'flee' | 'struggle') => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, behavior } : m)
+    }));
+  },
+  updateSpawnedModelPhysicsMode: (instanceId: string, physicsMode: 'kinematicPosition' | 'dynamic' | 'ragdoll') => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, physicsMode } : m)
+    }));
+  },
+  updateSpawnedModelScale: (instanceId: string, scale: number) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, scale } : m)
+    }));
+  },
+  updateSpawnedModelYOffset: (instanceId: string, yOffset: number) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, yOffset } : m)
+    }));
+  },
+  updateSpawnedModelBoneScales: (instanceId: string, part: 'bust' | 'glute' | 'belly' | 'bustJiggle' | 'gluteJiggle' | 'bellyJiggle', value: number) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { 
+          ...m, 
+          boneScales: { ...(m.boneScales || { bust: 1, glute: 1, belly: 1, bustJiggle: 1, gluteJiggle: 1, bellyJiggle: 1 }), [part]: value } 
+      } : m)
+    }));
+  },
+  updateSpawnedModelBoneOffsets: (instanceId, offsets) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { 
+          ...m, 
+          boneOffsets: { 
+             ...(m.boneOffsets || { bustX: 0, bustY: 0, bustZ: 0, gluteX: 0, gluteY: 0, gluteZ: 0, bellyX: 0, bellyY: 0, bellyZ: 0 }),
+             ...offsets
+          } 
+      } : m)
+    }));
+  },
+  updateSpawnedModelMorphs: (instanceId, morphName, value) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? {
+         ...m,
+         morphs: { ...(m.morphs || {}), [morphName]: value }
+      } : m)
+    }));
+  },
+  updateSpawnedModelAvailableMorphs: (instanceId, morphs) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, availableMorphs: morphs } : m)
+    }));
+  },
+  updateSpawnedModelAvailableBones: (instanceId, bones) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, availableBones: bones } : m)
+    }));
+  },
+  updateSpawnedModelCustomBone: (instanceId, boneName, prop, value) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => {
+          if (m.instanceId !== instanceId) return m;
+          const custom = m.customBoneManipulations || {};
+          const bone = custom[boneName] || {};
+          return {
+             ...m,
+             customBoneManipulations: {
+                 ...custom,
+                 [boneName]: { ...bone, [prop]: value }
+             }
+          };
+      })
+    }));
+  },
+  updateSpawnedModelPose: (instanceId: string, poseId: string) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, appliedPoseId: poseId, behavior: 'idle' } : m)
+    }));
+  },
+  removeSpawnedModel: (instanceId: string) => {
+    set((state) => {
+       const next = state.spawnedModels.filter(m => m.instanceId !== instanceId);
+       idbSet('sandbox_scene', next).catch(console.error);
+       return { spawnedModels: next };
+    });
+  },
+  clearSpawnedModels: () => {
+     set({ spawnedModels: [] });
+     idbDel('sandbox_scene').catch(console.error);
+  },
+  toggleSpawnedModelAnimation: (instanceId: string) => {
+    set((state) => {
+       const next = state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, isPlayingAnimation: m.isPlayingAnimation === undefined ? false : !m.isPlayingAnimation } : m);
+       idbSet('sandbox_scene', next).catch(console.error);
+       return { spawnedModels: next };
+    });
+  },
+  saveScene: () => {
+    const state = getStore();
+    const sceneData = JSON.stringify(state.spawnedModels, null, 2);
+    const blob = new Blob([sceneData], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sandbox_scene.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    idbSet('sandbox_scene', state.spawnedModels).catch(console.error);
+  },
+  loadSceneFromFile: async (file: File) => {
+    try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (Array.isArray(data)) {
+            const store = getStore();
+            let hasMissing = false;
+            const valid = data.map(s => {
+                if (!store.objectUrlCache[s.modelId]) hasMissing = true;
+                return { ...s, url: store.objectUrlCache[s.modelId] || '' };
+            }).filter(s => !!s.url);
+            
+            if (hasMissing) alert("Some models in this scene are missing from your library!");
+            
+            set({ spawnedModels: valid });
+            await idbSet('sandbox_scene', valid);
+        }
+    } catch(e) {
+        alert("Failed to parse scene file");
+    }
+  },
+}));
