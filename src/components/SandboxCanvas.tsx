@@ -3,6 +3,7 @@ import { Canvas, useThree, useFrame } from '@react-three/fiber';
 import { Physics, RigidBody, CapsuleCollider, useSphericalJoint, RapierRigidBody, interactionGroups } from '@react-three/rapier';
 import { Environment, OrbitControls, Sky, useGLTF, useAnimations, TransformControls } from '@react-three/drei';
 import { useSandboxStore, SpawnedModel } from '../store';
+import { MaterialRenderer } from '../materials/rendering/MaterialRenderer';
 import { Dummy, Projectiles, ParticleSystem, ObstacleCourse } from './SceneObjects';
 import { CharacterRuntime, CharacterBody, AnimationRuntime, CharacterMotionSynthesisRuntime, BreathingController, BalanceController, LookAtController, GroundMotionController, TransformOwnershipMode } from '../character/runtime';
 import * as THREE from 'three';
@@ -1145,6 +1146,7 @@ export default function SandboxCanvas() {
 
             {/* Dynamic projectiles thrown by user */}
             <Projectiles />
+            <MaterialRenderer />
             <ParticleSystem />
           </Physics>
 
