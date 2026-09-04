@@ -1,3 +1,5 @@
+import { DeformationDebugPanel } from "./components/DeformationDebugPanel";
+import { SceneAuditPanel } from "./diagnostics/SceneAuditPanel";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -12,6 +14,8 @@ export default function App() {
     <div className="relative w-screen h-screen overflow-hidden bg-black font-sans">
       <SandboxCanvas />
       <ControlPanel />
+      <DeformationDebugPanel />
+      <SceneAuditPanel />
       
       {/* Reticle for throwing */}
       <div className="absolute top-1/2 left-1/2 -mt-2 -ml-2 w-4 h-4 border-2 border-white/50 rounded-full pointer-events-none mix-blend-difference" />

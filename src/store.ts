@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import * as THREE from 'three';
 import { get as idbGet, set as idbSet, del as idbDel } from 'idb-keyval';
+import { SimulationMeshProfile } from './physics/simulation-mesh/SimulationMeshProfile';
 
 interface Projectile {
   id: string;
@@ -16,6 +17,22 @@ export interface SavedModel {
   id: string;
   name: string;
   data?: ArrayBuffer;
+}
+
+export interface SpawnedTool {
+  instanceId: string;
+  position: [number, number, number];
+  rotation: [number, number, number];
+  length: number;
+  radius: number;
+  segments: number;
+  rigidity: number;
+  mass: number;
+  linearDamping: number;
+  angularDamping: number;
+  physicsMode: 'dynamic' | 'kinematicPosition' | 'hybrid';
+  contactEvents: boolean;
+  friction: number;
 }
 
 export interface SpawnedModel {
@@ -42,6 +59,8 @@ export interface SpawnedModel {
   customBoneManipulations?: Record<string, { rotation?: [number, number, number], scale?: [number, number, number], position?: [number, number, number] }>;
   yOffset?: number;
   isPlayingAnimation?: boolean;
+  simulationProfile?: SimulationMeshProfile;
+  collisionRepresentation?: 'render_bvh' | 'simplified_proxy';
 }
 
 interface SavedPose {
@@ -71,11 +90,19 @@ interface SandboxState {
   mode: 'throw' | 'grab' | 'pose';
   setMode: (mode: 'throw' | 'grab' | 'pose') => void;
   
+  physicsBackend: 'rapier' | 'jolt';
+  setPhysicsBackend: (backend: 'rapier' | 'jolt') => void;
+  
+  deformationMode: 'legacy' | 'xpbd';
+  setDeformationMode: (mode: 'legacy' | 'xpbd') => void;
+  
   transformMode: 'translate' | 'rotate' | 'scale';
   setTransformMode: (mode: 'translate' | 'rotate' | 'scale') => void;
   
   selectedBoneUUID: string | null;
   setSelectedBoneUUID: (uuid: string | null) => void;
+  selectedObjectId: string | null;
+  setSelectedObjectId: (id: string | null) => void;
   
   savedPoses: SavedPose[];
   savePose: (name: string, rotations: Record<string, [number, number, number]>) => void;
@@ -106,12 +133,19 @@ interface SandboxState {
 
   loadSavedModels: () => Promise<void>;
   addSavedModel: (file: File) => Promise<void>;
+  addSavedModelFromBuffer: (name: string, buffer: ArrayBuffer) => Promise<string>;
   clearSavedModels: () => Promise<void>;
 
   spawnedModels: SpawnedModel[];
+  spawnedTools: SpawnedTool[];
+  spawnTool: () => void;
+  updateSpawnedTool: (instanceId: string, updates: Partial<SpawnedTool>) => void;
+  removeSpawnedTool: (instanceId: string) => void;
   spawnModel: (modelId: string) => void;
   updateSpawnedModelBehavior: (instanceId: string, behavior: 'idle' | 'wander' | 'flee' | 'struggle' | 'shivering' | 'panic') => void;
   updateSpawnedModelPhysicsMode: (instanceId: string, physicsMode: 'kinematicPosition' | 'dynamic' | 'ragdoll') => void;
+  updateSpawnedModelPhysicsProfile: (instanceId: string, profile: SimulationMeshProfile) => void;
+  updateSpawnedModelCollisionRep: (instanceId: string, rep: 'render_bvh' | 'simplified_proxy') => void;
   updateSpawnedModelScale: (instanceId: string, scale: number) => void;
   updateSpawnedModelYOffset: (instanceId: string, yOffset: number) => void;
   updateSpawnedModelBoneScales: (instanceId: string, part: 'bust' | 'glute' | 'belly' | 'bustJiggle' | 'gluteJiggle' | 'bellyJiggle', value: number) => void;
@@ -119,7 +153,7 @@ interface SandboxState {
   updateSpawnedModelMorphs: (instanceId: string, morphName: string, value: number) => void;
   updateSpawnedModelAvailableMorphs: (instanceId: string, morphs: string[]) => void;
   updateSpawnedModelAvailableBones: (instanceId: string, bones: { uuid: string, name: string }[]) => void;
-  updateSpawnedModelCustomBone: (instanceId: string, boneName: string, prop: 'rotation'|'scale'|'position', value: [number, number, number]) => void;
+  updateSpawnedModelCustomBone: (instanceId: string, boneUuid: string, prop: 'rotation'|'scale'|'position', value: [number, number, number]) => void;
   updateSpawnedModelPose: (instanceId: string, poseId: string) => void;
   toggleSpawnedModelAnimation: (instanceId: string) => void;
   removeSpawnedModel: (instanceId: string) => void;
@@ -136,6 +170,17 @@ interface SandboxState {
   
   showDebugWeights: boolean;
   setShowDebugWeights: (show: boolean) => void;
+  showContactDebug: boolean;
+  setShowContactDebug: (show: boolean) => void;
+  showBVHDebug: boolean;
+  setShowBVHDebug: (show: boolean) => void;
+  showBenchmarkScene: boolean;
+  setShowBenchmarkScene: (show: boolean) => void;
+  showSceneAudit: boolean;
+  setShowSceneAudit: (show: boolean) => void;
+  
+  enableDeformableApertures: boolean;
+  setEnableDeformableApertures: (enabled: boolean) => void;
   
   ambientLight: number;
   setAmbientLight: (v: number) => void;
@@ -152,6 +197,16 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
   setDofAperture: (a) => set({ dofAperture: a }),
   showDebugWeights: false,
   setShowDebugWeights: (s) => set({ showDebugWeights: s }),
+  showContactDebug: false,
+  setShowContactDebug: (s) => set({ showContactDebug: s }),
+  showBVHDebug: false,
+  setShowBVHDebug: (s) => set({ showBVHDebug: s }),
+  showBenchmarkScene: false,
+  setShowBenchmarkScene: (s) => set({ showBenchmarkScene: s }),
+  showSceneAudit: true,
+  setShowSceneAudit: (s) => set({ showSceneAudit: s }),
+  enableDeformableApertures: false,
+  setEnableDeformableApertures: (enabled) => set({ enableDeformableApertures: enabled }),
   ambientLight: 0.5,
   setAmbientLight: (v) => set({ ambientLight: v }),
   dirLight: 1.5,
@@ -173,11 +228,19 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
   mode: 'throw',
   setMode: (mode) => set({ mode, selectedBoneUUID: null }), // Clear selection on mode switch
 
+  physicsBackend: 'rapier',
+  setPhysicsBackend: (backend) => set({ physicsBackend: backend }),
+
+  deformationMode: 'legacy',
+  setDeformationMode: (mode) => set({ deformationMode: mode }),
+
   transformMode: 'rotate',
   setTransformMode: (mode) => set({ transformMode: mode }),
 
   selectedBoneUUID: null,
   setSelectedBoneUUID: (uuid) => set({ selectedBoneUUID: uuid }),
+  selectedObjectId: null,
+  setSelectedObjectId: (id) => set({ selectedObjectId: id }),
   
   savedPoses: [],
   savePose: async (name, rotations) => {
@@ -280,13 +343,26 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
   },
   addSavedModel: async (file: File) => {
     const buffer = await file.arrayBuffer();
+    const newModelId = Math.random().toString(36).substring(7);
+
+    console.log('[AssetPipeline] Processing uploaded asset...', file.name);
+    let optimizedBuffer = buffer;
+    try {
+      const { AssetPipeline } = await import('./assets/pipeline/AssetPipeline');
+      const processed = await AssetPipeline.process(newModelId, buffer, 'web');
+      optimizedBuffer = processed.optimizedBuffer;
+      console.log('[AssetPipeline] Optimization successful!', processed.metrics);
+    } catch (e) {
+      console.error('[AssetPipeline] Validation or processing failed, falling back to original buffer', e);
+    }
+
     const newModel: SavedModel = {
-      id: Math.random().toString(36).substring(7),
+      id: newModelId,
       name: file.name
     };
     
     // Save ArrayBuffer independently to IDB to avoid IOError from writing Blobs
-    await idbSet('sandbox_model_data_' + newModel.id, buffer);
+    await idbSet('sandbox_model_data_' + newModel.id, optimizedBuffer);
     
     const updatedModels = [...getStore().savedModels, newModel];
     
@@ -298,9 +374,39 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
         console.error("Failed to save model schema to IDB:", err);
     }
     
-    const blob = new Blob([buffer], { type: 'model/gltf-binary' });
+    const blob = new Blob([optimizedBuffer], { type: 'model/gltf-binary' });
     const url = URL.createObjectURL(blob);
     set((state) => ({ objectUrlCache: { ...state.objectUrlCache, [newModel.id]: url } }));
+  },
+  addSavedModelFromBuffer: async (name: string, buffer: ArrayBuffer) => {
+    const newModelId = Math.random().toString(36).substring(7);
+    let optimizedBuffer = buffer;
+    try {
+      const { AssetPipeline } = await import('./assets/pipeline/AssetPipeline');
+      const processed = await AssetPipeline.process(newModelId, buffer, 'web');
+      optimizedBuffer = processed.optimizedBuffer;
+    } catch (e) {
+      console.warn('[AssetPipeline] Using buffer without optimization', e);
+    }
+
+    const newModel: SavedModel = {
+      id: newModelId,
+      name
+    };
+
+    await idbSet('sandbox_model_data_' + newModel.id, optimizedBuffer);
+    const updatedModels = [...getStore().savedModels, newModel];
+    set({ savedModels: updatedModels });
+    try {
+      await idbSet('sandbox_models', updatedModels);
+    } catch (err) {
+      console.error('Failed to save model to IDB:', err);
+    }
+
+    const blob = new Blob([optimizedBuffer], { type: 'model/gltf-binary' });
+    const url = URL.createObjectURL(blob);
+    set((state) => ({ objectUrlCache: { ...state.objectUrlCache, [newModel.id]: url } }));
+    return newModelId;
   },
   clearSavedModels: async () => {
     const cache = getStore().objectUrlCache;
@@ -314,6 +420,35 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
   },
 
   spawnedModels: [],
+  spawnedTools: [],
+  spawnTool: () => {
+    const newTool: SpawnedTool = {
+      instanceId: Math.random().toString(36).substring(7),
+      position: [0, 2, 0],
+      rotation: [0, 0, 0],
+      length: 1.5,
+      radius: 0.15,
+      segments: 5,
+      rigidity: 100,
+      mass: 5,
+      linearDamping: 2,
+      angularDamping: 5,
+      physicsMode: 'dynamic',
+      contactEvents: true,
+      friction: 0.5
+    };
+    set({ spawnedTools: [...getStore().spawnedTools, newTool] });
+  },
+  updateSpawnedTool: (instanceId: string, updates: Partial<SpawnedTool>) => {
+    set({
+      spawnedTools: getStore().spawnedTools.map(t =>
+        t.instanceId === instanceId ? { ...t, ...updates } : t
+      )
+    });
+  },
+  removeSpawnedTool: (instanceId: string) => {
+    set({ spawnedTools: getStore().spawnedTools.filter(t => t.instanceId !== instanceId) });
+  },
   spawnModel: (modelId: string) => {
     const store = getStore();
     const model = store.savedModels.find(m => m.id === modelId);
@@ -350,9 +485,19 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
       spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, physicsMode } : m)
     }));
   },
+  updateSpawnedModelPhysicsProfile: (instanceId: string, profile: SimulationMeshProfile) => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, simulationProfile: profile } : m)
+    }));
+  },
+  updateSpawnedModelCollisionRep: (instanceId: string, rep: 'render_bvh' | 'simplified_proxy') => {
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, collisionRepresentation: rep } : m)
+    }));
+  },
   updateSpawnedModelScale: (instanceId: string, scale: number) => {
     set((state) => ({
-      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, scale } : m)
+      spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, scale: Math.max(0.01, scale) } : m)
     }));
   },
   updateSpawnedModelYOffset: (instanceId: string, yOffset: number) => {
@@ -397,17 +542,17 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
       spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, availableBones: bones } : m)
     }));
   },
-  updateSpawnedModelCustomBone: (instanceId, boneName, prop, value) => {
+  updateSpawnedModelCustomBone: (instanceId, boneUuid, prop, value) => {
     set((state) => ({
       spawnedModels: state.spawnedModels.map(m => {
           if (m.instanceId !== instanceId) return m;
           const custom = m.customBoneManipulations || {};
-          const bone = custom[boneName] || {};
+          const bone = custom[boneUuid] || {};
           return {
              ...m,
              customBoneManipulations: {
                  ...custom,
-                 [boneName]: { ...bone, [prop]: value }
+                 [boneUuid]: { ...bone, [prop]: value }
              }
           };
       })
@@ -438,7 +583,7 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
   },
   saveScene: () => {
     const state = getStore();
-    const sceneData = JSON.stringify(state.spawnedModels, null, 2);
+    const sceneData = JSON.stringify({ spawnedModels: state.spawnedModels, spawnedTools: state.spawnedTools }, null, 2);
     const blob = new Blob([sceneData], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -446,7 +591,7 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
     a.download = 'sandbox_scene.json';
     a.click();
     URL.revokeObjectURL(url);
-    idbSet('sandbox_scene', state.spawnedModels).catch(console.error);
+    idbSet('sandbox_scene', { spawnedModels: state.spawnedModels, spawnedTools: state.spawnedTools }).catch(console.error);
   },
   loadSceneFromFile: async (file: File) => {
     try {

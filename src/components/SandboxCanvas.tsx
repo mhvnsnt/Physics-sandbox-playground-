@@ -3,10 +3,24 @@ import { Canvas, useThree, useFrame } from '@react-three/fiber';
 import { Physics, RigidBody, CapsuleCollider, useSphericalJoint, RapierRigidBody, interactionGroups } from '@react-three/rapier';
 import { Environment, OrbitControls, Sky, useGLTF, useAnimations, TransformControls } from '@react-three/drei';
 import { useSandboxStore, SpawnedModel } from '../store';
-import { Dummy, Projectiles, ParticleSystem } from './SceneObjects';
+import { Dummy, Projectiles, ParticleSystem, ObstacleCourse } from './SceneObjects';
+import { CharacterRuntime, CharacterBody, AnimationRuntime, CharacterMotionSynthesisRuntime, BreathingController, BalanceController, LookAtController, GroundMotionController, TransformOwnershipMode } from '../character/runtime';
 import * as THREE from 'three';
 import { SkeletonUtils } from 'three-stdlib';
 import { EffectComposer, DepthOfField } from '@react-three/postprocessing';
+import { RigAnalyzer } from '../character/rig/RigAnalyzer';
+import { PhysicsRigInstance } from '../physics/PhysicsRigGenerator';
+import { DeformableRegion } from '../motion/DeformableRegion';
+import { CharacterPoseResolver } from '../character/pose/CharacterPoseResolver';
+import { DeformableAperture } from '../interaction/apertures/DeformableAperture';
+import { InteractionTool } from '../interaction/tools/InteractionTool';
+import { PhysicsBackendRunner } from '../physics/PhysicsBackendRunner';
+import { PhysicsBenchmarkScene } from './PhysicsBenchmarkScene';
+import { MeshSimulationBinding } from '../physics/simulation-mesh/MeshSimulationBinding';
+import { SceneAuditRunner } from '../diagnostics/SceneAuditRunner';
+import { BVHVisualizer } from '../physics/collision/bvh/BVHVisualizer';
+import { SubsystemErrorBoundary } from './common/SubsystemErrorBoundary';
+import { ColliderValidator, ApertureConfig } from '../physics/validation/ColliderValidator';
 
 // --- (Rest of imports and top logic untouched) ---
 
@@ -19,30 +33,25 @@ function RagdollPhysicsSetup({ clonedScene, scale, position, offset }: { clonedS
   const legRRef = useRef<RapierRigidBody>(null);
   
   // Connect Torso to Head
-  useSphericalJoint(torsoRef, headRef, [
-    [0, 0.6 * scale, 0],
-    [0, -0.3 * scale, 0]
-  ]);
+  const headAnchor1 = React.useMemo(() => [0, 0.6 * scale, 0] as [number, number, number], [scale]);
+  const headAnchor2 = React.useMemo(() => [0, -0.3 * scale, 0] as [number, number, number], [scale]);
+  useSphericalJoint(torsoRef, headRef, [headAnchor1, headAnchor2]);
   
   // Torso to Arms
-  useSphericalJoint(torsoRef, armLRef, [
-    [-0.5 * scale, 0.4 * scale, 0],
-    [0.3 * scale, 0, 0]
-  ]);
-  useSphericalJoint(torsoRef, armRRef, [
-    [0.5 * scale, 0.4 * scale, 0],
-    [-0.3 * scale, 0, 0]
-  ]);
+  const armLAnchor1 = React.useMemo(() => [-0.5 * scale, 0.4 * scale, 0] as [number, number, number], [scale]);
+  const armLAnchor2 = React.useMemo(() => [0.3 * scale, 0, 0] as [number, number, number], [scale]);
+  useSphericalJoint(torsoRef, armLRef, [armLAnchor1, armLAnchor2]);
+  const armRAnchor1 = React.useMemo(() => [0.5 * scale, 0.4 * scale, 0] as [number, number, number], [scale]);
+  const armRAnchor2 = React.useMemo(() => [-0.3 * scale, 0, 0] as [number, number, number], [scale]);
+  useSphericalJoint(torsoRef, armRRef, [armRAnchor1, armRAnchor2]);
   
   // Torso to Legs
-  useSphericalJoint(torsoRef, legLRef, [
-    [-0.3 * scale, -0.6 * scale, 0],
-    [0, 0.5 * scale, 0]
-  ]);
-  useSphericalJoint(torsoRef, legRRef, [
-    [0.3 * scale, -0.6 * scale, 0],
-    [0, 0.5 * scale, 0]
-  ]);
+  const legLAnchor1 = React.useMemo(() => [-0.3 * scale, -0.6 * scale, 0] as [number, number, number], [scale]);
+  const legLAnchor2 = React.useMemo(() => [0, 0.5 * scale, 0] as [number, number, number], [scale]);
+  useSphericalJoint(torsoRef, legLRef, [legLAnchor1, legLAnchor2]);
+  const legRAnchor1 = React.useMemo(() => [0.3 * scale, -0.6 * scale, 0] as [number, number, number], [scale]);
+  const legRAnchor2 = React.useMemo(() => [0, 0.5 * scale, 0] as [number, number, number], [scale]);
+  useSphericalJoint(torsoRef, legRRef, [legRAnchor1, legRAnchor2]);
 
   // Find corresponding bones
   const bones = useRef<{ torso?: THREE.Bone, head?: THREE.Bone, armL?: THREE.Bone, armR?: THREE.Bone, legL?: THREE.Bone, legR?: THREE.Bone }>({});
@@ -133,6 +142,26 @@ class ModelErrorBoundary extends Component<{ children: React.ReactNode }, { hasE
 }
 
 // Component to handle user uploaded GLB models
+function InteractiveTools() {
+  const spawnedTools = useSandboxStore((state) => state.spawnedTools);
+  return (
+    <group>
+      {spawnedTools.map((tool) => (
+        <InteractionTool
+          key={tool.instanceId}
+          id={tool.instanceId}
+          position={tool.position}
+          rotation={tool.rotation}
+          length={tool.length}
+          radius={tool.radius}
+          segments={tool.segments}
+          rigidity={tool.rigidity}
+        />
+      ))}
+    </group>
+  );
+}
+
 function UserModels() {
   const spawnedModels = useSandboxStore((state) => state.spawnedModels);
   return (
@@ -162,6 +191,88 @@ function UserGLB({ model }: { model: SpawnedModel }) {
   
   const camera = useThree((state) => state.camera);
   const [selectedBoneObj, setSelectedBoneObj] = useState<THREE.Object3D | null>(null);
+  const characterRuntimeRef = useRef<CharacterRuntime | null>(null);
+  
+  useEffect(() => {
+    let skeleton: THREE.Skeleton | null = null;
+    clonedScene.traverse((c: any) => {
+       if (c.isSkinnedMesh && c.skeleton) skeleton = c.skeleton;
+    });
+    if (!skeleton) return;
+    const analyzer = new RigAnalyzer();
+    analyzer.analyze(clonedScene);
+    const body = new CharacterBody(model.instanceId, model.modelId, model.instanceId, clonedScene, analyzer);
+    const runtime = new CharacterRuntime(model.instanceId, body);
+    
+    if (animations && animations.length > 0) {
+      const animRuntime = new AnimationRuntime(clonedScene, skeleton);
+      animations.forEach(clip => animRuntime.registerClip(clip));
+      runtime.animation = animRuntime;
+      animRuntime.playClip(animations[0].name);
+    }
+    
+    const motionRuntime = new CharacterMotionSynthesisRuntime(body, analyzer);
+    motionRuntime.addController(new BreathingController());
+    motionRuntime.addController(new BalanceController());
+    motionRuntime.addController(new LookAtController());
+    motionRuntime.addController(new GroundMotionController());
+    motionRuntime.inputCollector.setAnimationState(model.behavior || 'idle');
+    motionRuntime.inputCollector.setGroundState(true, new THREE.Vector3(0, 1, 0));
+    runtime.motion = motionRuntime;
+    runtime.bridge.globalMode = TransformOwnershipMode.ANIMATION_ONLY;
+    
+    characterRuntimeRef.current = runtime;
+    return () => {
+      runtime.dispose();
+      characterRuntimeRef.current = null;
+    };
+  }, [clonedScene, animations]);
+
+  const allBones = React.useMemo(() => {
+    const bones = [];
+    clonedScene.traverse((obj) => {
+      if ((obj as THREE.Bone).isBone) bones.push(obj);
+    });
+    return bones;
+  }, [clonedScene]);
+
+  const rigAnalyzer = React.useMemo(() => {
+    const analyzer = new RigAnalyzer();
+    analyzer.analyze(clonedScene);
+    return analyzer;
+  }, [clonedScene]);
+
+  // Secondary motion chains
+  const secondaryMotionChains = React.useMemo(() => {
+    const chains: { semantic: string, bones: THREE.Bone[] }[] = [];
+    const processed = new Set<string>();
+    
+    // Simple extraction of chains based on semantic type
+    for (const [uuid, node] of rigAnalyzer.nodes) {
+      if (['tail', 'accessory', 'wing'].includes(node.semanticType) && !processed.has(uuid)) {
+        // Collect chain
+        const boneList: THREE.Bone[] = [];
+        let curr: any = node;
+        let obj = clonedScene.getObjectByProperty('uuid', curr.uuid) as THREE.Bone;
+        if (obj) boneList.push(obj);
+        processed.add(curr.uuid);
+        
+        while (curr && curr.children.length > 0) {
+          const childNode = rigAnalyzer.nodes.get(curr.children[0]);
+          if (childNode && childNode.semanticType === node.semanticType) {
+            obj = clonedScene.getObjectByProperty('uuid', childNode.uuid) as THREE.Bone;
+            if (obj) boneList.push(obj);
+            processed.add(childNode.uuid);
+            curr = childNode;
+          } else {
+            curr = null;
+          }
+        }
+        chains.push({ semantic: node.semanticType, bones: boneList });
+      }
+    }
+    return chains;
+  }, [rigAnalyzer, clonedScene]);
 
   React.useEffect(() => {
      if (model.availableMorphs) return; // already extracted
@@ -215,20 +326,29 @@ function UserGLB({ model }: { model: SpawnedModel }) {
          const bonesList: {uuid: string, name: string, parentUuid?: string | null}[] = [];
          clonedScene.traverse((child: any) => {
             const n = child.name.toLowerCase();
+            
+            // By default, if it's a Bone or part of a skeleton, it's a bone.
             let looksLikeBone = child.isBone || child.type === 'Bone' || discoveredBones.has(child.uuid);
             
-            // Heuristic detection for non-standard rigs (unskinned segmented hierarchies)
-            if (!looksLikeBone && (
-                n.includes('thigh') || n.includes('upleg') || n.includes('knee') || n.includes('calf') ||
-                n.includes('forearm') || n.includes('elbow') || n.includes('upperarm') || n.includes('shoulder') || 
-                n.includes('spine') || n.includes('torso') || n.includes('chest') || n.includes('pelvis') ||
-                n.includes('head') || n.includes('neck') || n.includes('hand') || n.includes('foot') || n.includes('toe') ||
-                n.includes('breast') || n.includes('boob') || n.includes('pect') ||
-                n.includes('glute') || n.includes('butt') || n.includes('bum') ||
-                n.includes('abdomen') || n.includes('stomach') || n.includes('belly') || n.includes('tail') || n.includes('ear') || n.includes('hair') ||
-                n.includes('root') || n.includes('hip')
-            )) {
-                looksLikeBone = true;
+            // If it's not explicitly a bone, but the user wants to manipulate it,
+            // we will expose it if it's a Group or Object3D, or if it matches heuristics.
+            // We'll exclude the absolute root scene to avoid clutter.
+            if (!looksLikeBone && child.parent && child.parent.type !== 'Scene') {
+                if (
+                    n.includes('thigh') || n.includes('upleg') || n.includes('knee') || n.includes('calf') ||
+                    n.includes('forearm') || n.includes('elbow') || n.includes('upperarm') || n.includes('shoulder') || 
+                    n.includes('spine') || n.includes('torso') || n.includes('chest') || n.includes('pelvis') ||
+                    n.includes('head') || n.includes('neck') || n.includes('hand') || n.includes('foot') || n.includes('toe') ||
+                    n.includes('breast') || n.includes('boob') || n.includes('pect') ||
+                    n.includes('glute') || n.includes('butt') || n.includes('bum') ||
+                    n.includes('abdomen') || n.includes('stomach') || n.includes('belly') || n.includes('tail') || n.includes('ear') || n.includes('hair') ||
+                    n.includes('root') || n.includes('hip')
+                ) {
+                    looksLikeBone = true;
+                } else if (child.type === 'Object3D' || child.type === 'Group' || child.isMesh) {
+                    // Expose all structural nodes so user can pose anything (like Prisma 3D or Blender)
+                    looksLikeBone = true;
+                }
             }
 
             if (looksLikeBone && !initialRotations.current[child.uuid]) {
@@ -269,19 +389,29 @@ function UserGLB({ model }: { model: SpawnedModel }) {
      } else {
          clonedScene.traverse((child: any) => {
             const n = child.name.toLowerCase();
+            
+            // By default, if it's a Bone or part of a skeleton, it's a bone.
             let looksLikeBone = child.isBone || child.type === 'Bone' || discoveredBones.has(child.uuid);
             
-            if (!looksLikeBone && (
-                n.includes('thigh') || n.includes('upleg') || n.includes('knee') || n.includes('calf') ||
-                n.includes('forearm') || n.includes('elbow') || n.includes('upperarm') || n.includes('shoulder') || 
-                n.includes('spine') || n.includes('torso') || n.includes('chest') || n.includes('pelvis') ||
-                n.includes('head') || n.includes('neck') || n.includes('hand') || n.includes('foot') || n.includes('toe') ||
-                n.includes('breast') || n.includes('boob') || n.includes('pect') ||
-                n.includes('glute') || n.includes('butt') || n.includes('bum') ||
-                n.includes('abdomen') || n.includes('stomach') || n.includes('belly') || n.includes('tail') || n.includes('ear') || n.includes('hair') ||
-                n.includes('root') || n.includes('hip')
-            )) {
-                looksLikeBone = true;
+            // If it's not explicitly a bone, but the user wants to manipulate it,
+            // we will expose it if it's a Group or Object3D, or if it matches heuristics.
+            // We'll exclude the absolute root scene to avoid clutter.
+            if (!looksLikeBone && child.parent && child.parent.type !== 'Scene') {
+                if (
+                    n.includes('thigh') || n.includes('upleg') || n.includes('knee') || n.includes('calf') ||
+                    n.includes('forearm') || n.includes('elbow') || n.includes('upperarm') || n.includes('shoulder') || 
+                    n.includes('spine') || n.includes('torso') || n.includes('chest') || n.includes('pelvis') ||
+                    n.includes('head') || n.includes('neck') || n.includes('hand') || n.includes('foot') || n.includes('toe') ||
+                    n.includes('breast') || n.includes('boob') || n.includes('pect') ||
+                    n.includes('glute') || n.includes('butt') || n.includes('bum') ||
+                    n.includes('abdomen') || n.includes('stomach') || n.includes('belly') || n.includes('tail') || n.includes('ear') || n.includes('hair') ||
+                    n.includes('root') || n.includes('hip')
+                ) {
+                    looksLikeBone = true;
+                } else if (child.type === 'Object3D' || child.type === 'Group' || child.isMesh) {
+                    // Expose all structural nodes so user can pose anything (like Prisma 3D or Blender)
+                    looksLikeBone = true;
+                }
             }
 
             if (looksLikeBone && !initialRotations.current[child.uuid]) {
@@ -396,194 +526,11 @@ function UserGLB({ model }: { model: SpawnedModel }) {
     const isDynamic = model.physicsMode === 'dynamic';
     const isRagdoll = model.physicsMode === 'ragdoll';
     
-    // Determine if we should let the animation mixer drive the skeleton
-    const isPlayingBuiltinAnim = names.length > 0 && model.isPlayingAnimation !== false && mode !== 'pose';
-    
-    // LERP base rotations to target (pose or T-pose)
-    const lerpFactor = Math.min(10 * delta, 1);
-    clonedScene.traverse((child: any) => {
-        if (targetRotations.current[child.uuid]) {
-            if (!baseRotations.current[child.uuid]) {
-                baseRotations.current[child.uuid] = child.rotation.clone();
-            }
-            const target = targetRotations.current[child.uuid];
-            
-            // Bone constraints
-            let limitX = target.x;
-            const name = child.name.toLowerCase();
-            if ((name.includes('knee') || name.includes('calf')) && mode !== 'pose') {
-                limitX = Math.max(-0.1, Math.min(Math.PI, limitX));
-            } else if (name.includes('elbow') && mode !== 'pose') {
-                limitX = Math.max(-Math.PI, Math.min(0.1, limitX));
-            }
-            
-            if (mode === 'pose' && child === selectedBoneObj) {
-                targetRotations.current[child.uuid].copy(child.rotation);
-                baseRotations.current[child.uuid].copy(child.rotation);
-                if (initialScales.current[child.uuid]) initialScales.current[child.uuid].copy(child.scale);
-                if (initialPositions.current[child.uuid]) initialPositions.current[child.uuid].copy(child.position);
-            } else {
-                baseRotations.current[child.uuid].x += (limitX - baseRotations.current[child.uuid].x) * lerpFactor;
-                baseRotations.current[child.uuid].y += (target.y - baseRotations.current[child.uuid].y) * lerpFactor;
-                baseRotations.current[child.uuid].z += (target.z - baseRotations.current[child.uuid].z) * lerpFactor;
-                
-                // Only set baseline rotation if we are not playing a built-in animation
-                // Otherwise, we let useAnimations control the bones
-                if (!isPlayingBuiltinAnim) {
-                   child.rotation.copy(baseRotations.current[child.uuid]);
-                }
-            }
-        }
-    });
-
-    // Procedural animation for models without animations built-in
-    if (names.length === 0 && !isRagdoll && model.behavior !== 'idle' && mode !== 'pose') {
-      const time = state.clock.getElapsedTime();
-      const isFlee = model.behavior === 'flee';
-      const isStruggle = model.behavior === 'struggle';
-      const isShivering = model.behavior === 'shivering';
-      const isPanic = model.behavior === 'panic';
-      
-      const speed = isFlee ? 15 : isStruggle ? 25 : 6;
-      const walkCycle = time * speed;
-      const leanForward = isFlee ? 0.3 : 0.1;
-      const sway = Math.sin(walkCycle * 0.5) * (isFlee ? 0.2 : 0.1);
-      
-      clonedScene.traverse((child: any) => {
-         if (boneMap.current[child.uuid] && baseRotations.current[child.uuid]) {
-            const initRot = baseRotations.current[child.uuid];
-            const boneInfo = boneMap.current[child.uuid];
-            if (!boneInfo) return;
-            
-            const { type, isLeft } = boneInfo;
-            const cycleOffset = isLeft ? 0 : Math.PI;
-            
-            if (isShivering) {
-               // Fast, tiny oscillations
-               const shiver1 = Math.sin(time * 50 + child.uuid.charCodeAt(0)) * 0.05;
-               const shiver2 = Math.cos(time * 55 + child.uuid.charCodeAt(1)) * 0.05;
-               
-               if (type === 'isSpine' || type === 'isChest' || type === 'isHead') {
-                   child.rotation.x = initRot.x + shiver1 + (type === 'isHead' ? 0.1 : 0.05); // slight hunch
-                   child.rotation.y = initRot.y + shiver2;
-               } else if (type === 'isUpperArm' || type === 'isForeArm' || type === 'isHand') {
-                   child.rotation.x = initRot.x + shiver1;
-                   if (type === 'isUpperArm') child.rotation.z = initRot.z + (isLeft ? -0.2 : 0.2); // hug self slightly
-               } else {
-                   child.rotation.x = initRot.x + shiver1 * 0.5;
-               }
-            } else if (isPanic) {
-               // Deep, rapid, erratic breathing and looking around
-               const panicBreath = Math.sin(time * 12) * 0.15 + Math.sin(time * 18) * 0.05;
-               const erraticLookX = Math.sin(time * 3) * 0.4 + Math.sin(time * 7) * 0.2;
-               const erraticLookY = Math.cos(time * 4) * 0.4;
-               
-               if (type === 'isSpine' || type === 'isChest') {
-                   child.rotation.x = initRot.x + panicBreath;
-                   child.scale.set(
-                      initialScales.current[child.uuid].x * (1 + panicBreath * 0.5),
-                      initialScales.current[child.uuid].y,
-                      initialScales.current[child.uuid].z * (1 + panicBreath * 0.5)
-                   );
-               } else if (type === 'isHead') {
-                   child.rotation.x = initRot.x + erraticLookX + 0.1;
-                   child.rotation.y = initRot.y + erraticLookY;
-               } else if (type === 'isUpperArm') {
-                   child.rotation.z = initRot.z + (isLeft ? -0.3 : 0.3) + Math.sin(time * 10) * 0.05; // tense arms
-               }
-            } else if (isStruggle) {
-               // Frantic, chaotic, asynchronous joint perturbations
-               const chaotic1 = Math.sin(time * 20 + child.uuid.charCodeAt(0)) * 0.3;
-               const chaotic2 = Math.cos(time * 25 + child.uuid.charCodeAt(1)) * 0.3;
-               const chaotic3 = Math.sin(time * 30 + child.uuid.charCodeAt(2)) * 0.3;
-               
-               if (type === 'isSpine' || type === 'isChest' || type === 'isHips') {
-                  child.rotation.x = initRot.x + chaotic1 * 0.5;
-                  child.rotation.y = initRot.y + chaotic2 * 0.5;
-                  child.rotation.z = initRot.z + chaotic3 * 0.5;
-               } else if (type === 'isUpperArm' || type === 'isForeArm' || type === 'isThigh' || type === 'isKnee' || type === 'isHand') {
-                  child.rotation.x = initRot.x + chaotic1;
-                  child.rotation.z = initRot.z + chaotic2;
-               }
-            } else {
-               const legCycle = Math.sin(walkCycle + cycleOffset);
-               const armCycle = Math.sin(walkCycle + cycleOffset + Math.PI); // Arms opposite to legs
-               
-               // Walking/Running advanced procedural
-               if (type === 'isSpine' || type === 'isHips') {
-                  // Hips rock, athletic forward lean
-                  child.rotation.x = initRot.x + leanForward;
-                  child.rotation.z = initRot.z + sway;
-                  child.rotation.y = initRot.y + Math.sin(walkCycle) * 0.1;
-               } else if (type === 'isChest' || type === 'isHead') {
-                  // Chest and head counter-rotate dynamically
-                  child.rotation.z = initRot.z - sway * 0.5;
-                  child.rotation.y = initRot.y - Math.sin(walkCycle) * 0.1;
-                  if (type === 'isChest') {
-                     // Breathing during run
-                     child.rotation.x = initRot.x + Math.sin(time * 8) * 0.05;
-                  }
-               } else if (type === 'isThigh') {
-                  // Thighs
-                  const amplitude = isFlee ? 0.9 : 0.6;
-                  child.rotation.x = initRot.x + legCycle * amplitude;
-               } else if (type === 'isKnee') {
-                  // Knee bend dynamically (only bends backward)
-                  const steepness = isFlee ? 1.4 : 0.8;
-                  const bend = Math.min(0, Math.sin(walkCycle + cycleOffset - Math.PI/4));
-                  child.rotation.x = initRot.x - Math.abs(bend) * steepness;
-               } else if (type === 'isUpperArm') {
-                  // Upper arm
-                  const amplitude = isFlee ? 0.8 : 0.5;
-                  child.rotation.x = initRot.x + armCycle * amplitude;
-               } else if (type === 'isForeArm') {
-                  // Elbow bends deeply on forward swing
-                  const highBend = isFlee ? 1.5 : 0.8;
-                  const bend = Math.max(0, armCycle) * highBend + (isFlee ? 0.5 : 0.2);
-                  child.rotation.x = initRot.x - bend;
-               } else if (type === 'isHand') {
-                  // Hands flex naturally
-                  child.rotation.x = initRot.x + Math.sin(walkCycle * 2) * 0.2;
-               }
-            }
-         }
-      });
-    } else if (model.behavior === 'idle' && !isRagdoll && names.length === 0 && mode !== 'pose') {
-       const time = state.clock.getElapsedTime();
-       clonedScene.traverse((child: any) => {
-          if (boneMap.current[child.uuid] && baseRotations.current[child.uuid]) {
-              const initRot = baseRotations.current[child.uuid];
-              const boneInfo = boneMap.current[child.uuid];
-              if (!boneInfo) return;
-              
-              const { type } = boneInfo;
-              
-              // Gentle breathing & stomach expand
-              if (type === 'isSpine' || type === 'isChest') {
-                 child.rotation.x = initRot.x + Math.sin(time * 2) * 0.02;
-              }
-              if (type === 'isStomach') {
-                 child.scale.set(initialScales.current[child.uuid].x * (1 + Math.sin(time * 2) * 0.05), initialScales.current[child.uuid].y, initialScales.current[child.uuid].z * (1 + Math.sin(time * 2) * 0.05));
-              }
-              // In idle, subtle waist shift
-              if (type === 'isHips') {
-                 child.rotation.z = initRot.z + Math.sin(time * 0.5) * 0.02;
-              }
-              // Relax arms from T-pose
-              if (type === 'isUpperArm') {
-                 child.rotation.z = initRot.z + (boneInfo.isLeft ? -1.0 : 1.0);
-                 child.rotation.x = initRot.x + 0.1;
-              }
-              if (type === 'isForeArm') {
-                 child.rotation.x = initRot.x - 0.2;
-              }
-              if (type === 'isThigh') {
-                 child.rotation.z = initRot.z + (boneInfo.isLeft ? -0.1 : 0.1);
-              }
-          }
-       });
+    if (characterRuntimeRef.current && mode !== 'pose') {
+      (characterRuntimeRef.current.motion as CharacterMotionSynthesisRuntime).inputCollector.setAnimationState(model.behavior || 'idle');
+      characterRuntimeRef.current.update(delta);
     }
-
+    
     // Apply scale and jiggle
     const bustScale = model.boneScales?.bust || 1;
     const gluteScale = model.boneScales?.glute || 1;
@@ -598,7 +545,7 @@ function UserGLB({ model }: { model: SpawnedModel }) {
        bellyX: model.boneOffsets?.bellyX ?? 0, bellyY: model.boneOffsets?.bellyY ?? 0, bellyZ: model.boneOffsets?.bellyZ ?? 0,
     };
     
-    const time = state.clock.getElapsedTime();
+    const time = performance.now() * 0.001;
     const velocity = rigidBodyRef.current?.linvel() || { x: 0, y: 0, z: 0 };
     
     // Calculate acceleration for spring physics
@@ -611,6 +558,7 @@ function UserGLB({ model }: { model: SpawnedModel }) {
     
     // Base animation check
     const isPlaying = model.isPlayingAnimation !== false;
+    const isPlayingBuiltinAnim = isPlaying && names.length > 0;
     // Base breathing/movement offset
     const baseSway = Math.min(speed, 5) * 0.05 + ((model.behavior !== 'idle' && isPlaying) ? 0.02 : 0.005);
     
@@ -624,7 +572,7 @@ function UserGLB({ model }: { model: SpawnedModel }) {
              const initScale = initialScales.current[child.uuid];
              const initPos = initialPositions.current[child.uuid];
              // If playing animation, falling back to initialRotations is safer for non-animated jiggle bones
-             const initRot = isPlayingBuiltinAnim ? initialRotations.current[child.uuid] : baseRotations.current[child.uuid];
+             const initRot = baseRotations.current[child.uuid];
              
              if (!jiggleOffsets.current[child.uuid]) {
                  jiggleOffsets.current[child.uuid] = { x: 0, z: 0, vx: 0, vz: 0 };
@@ -794,6 +742,63 @@ function UserGLB({ model }: { model: SpawnedModel }) {
   const baseRotations = useRef<Record<string, THREE.Euler>>({});
   const showDebugWeights = useSandboxStore((state) => state.showDebugWeights);
   const offsetRef = useRef<number>(0);
+  const enableDeformableApertures = useSandboxStore((state) => state.enableDeformableApertures);
+  const [apertureConfig, setApertureConfig] = useState<ApertureConfig | null>(null);
+
+  // Aperture Lifecycle: bounds resolved -> validated -> finite check -> create config
+  React.useEffect(() => {
+    if (!enableDeformableApertures || !clonedScene) {
+      setApertureConfig(null);
+      return;
+    }
+
+    // 1. Ensure world transforms are resolved
+    clonedScene.updateMatrixWorld(true);
+
+    // 2. Compute bounding dimensions
+    const bbox = new THREE.Box3().setFromObject(clonedScene);
+    const size = new THREE.Vector3();
+    bbox.getSize(size);
+
+    const safeScale = Number.isFinite(scale) && scale > 1e-4 ? scale : 1;
+
+    // 3. Finite and positive dimension check
+    if (
+      Number.isFinite(size.x) &&
+      Number.isFinite(size.y) &&
+      Number.isFinite(size.z) &&
+      size.x > 1e-3 &&
+      size.y > 1e-3 &&
+      size.z > 1e-3
+    ) {
+      const rawPos: [number, number, number] = [
+        0,
+        Math.max(0.1, (model.yOffset || 0) + size.y * 0.5 * safeScale),
+        Math.max(0.05, size.z * 0.25 * safeScale),
+      ];
+      const rest = Math.max(0.05, Math.min(0.5, size.x * 0.15 * safeScale));
+      const max = Math.max(rest * 1.5, Math.min(1.2, size.x * 0.4 * safeScale));
+
+      const validation = ColliderValidator.validateApertureConfig({
+        id: `aperture-${model.instanceId}`,
+        position: rawPos,
+        rotation: [0, 0, 0],
+        restRadius: rest,
+        maxRadius: max,
+        halfHeight: 0.08 * safeScale,
+        elasticity: 50,
+      });
+
+      if (validation.valid) {
+        setApertureConfig(validation.config);
+      } else {
+        console.warn(`[UserGLB:${model.instanceId}] Aperture validation rejected: ${validation.reason}`);
+        setApertureConfig(null);
+      }
+    } else {
+      setApertureConfig(null);
+    }
+  }, [clonedScene, scale, model.yOffset, model.instanceId, enableDeformableApertures]);
 
   React.useEffect(() => {
      // Compute ground offset, because not all models have origin at feet
@@ -820,7 +825,8 @@ function UserGLB({ model }: { model: SpawnedModel }) {
                 const mat = new THREE.MeshBasicMaterial({
                     color: isImportant ? 0xff0055 : 0x00aaff,
                     wireframe: true,
-                    depthTest: false,
+                    depthTest: true,
+                    depthWrite: false,
                     transparent: true,
                     opacity: 0.8
                 });
@@ -898,6 +904,7 @@ function UserGLB({ model }: { model: SpawnedModel }) {
       const helper = new THREE.SkeletonHelper(clonedScene);
       if (helper.material instanceof THREE.LineBasicMaterial) {
           helper.material.depthTest = false;
+          helper.material.depthWrite = false;
           helper.material.transparent = true;
           helper.material.opacity = 0.8;
           helper.material.color.setHex(0x00ff88);
@@ -906,12 +913,46 @@ function UserGLB({ model }: { model: SpawnedModel }) {
       return helper;
   }, [clonedScene]);
 
+  const safeScale = Number.isFinite(scale) && scale > 1e-4 ? scale : 1;
+
   // Wait until next tick if we just changed scale, to let collider update, or just use hull
   if (isRagdoll) {
       return (
           <>
-            <RagdollPhysicsSetup clonedScene={clonedScene} scale={scale} position={model.position} offset={offsetRef.current} />
+            {/* 1. Canonical Render Model */}
             <primitive object={clonedScene} scale={scale} castShadow receiveShadow onPointerDown={handlePointerDown} />
+
+            {/* 2. Character Runtime Pose Resolver */}
+            <SubsystemErrorBoundary assetId={model.instanceId} subsystemName="CharacterPoseResolver">
+              <CharacterPoseResolver bones={allBones} />
+            </SubsystemErrorBoundary>
+
+            {/* 3. Optional Ragdoll Physics */}
+            <SubsystemErrorBoundary assetId={model.instanceId} subsystemName="RagdollPhysics">
+              <PhysicsRigInstance nodes={rigAnalyzer.nodes} clonedScene={clonedScene} scale={scale} position={model.position} offset={offsetRef.current} />
+            </SubsystemErrorBoundary>
+
+            {/* 4. Optional Mesh Simulation */}
+            <SubsystemErrorBoundary assetId={model.instanceId} subsystemName="MeshSimulation">
+              <MeshSimulationBinding model={model} scene={clonedScene} scale={scale} />
+            </SubsystemErrorBoundary>
+
+            {/* 5. Optional Secondary Motion */}
+            <SubsystemErrorBoundary assetId={model.instanceId} subsystemName="SecondaryMotion">
+              {secondaryMotionChains.map((chain, idx) => (
+                  <DeformableRegion key={`chain-${idx}`} bones={chain.bones} stiffness={100} damping={15} />
+              ))}
+            </SubsystemErrorBoundary>
+
+            {/* 6. Optional Deformable Aperture (Isolated) */}
+            {enableDeformableApertures && apertureConfig && (
+              <group position={model.position}>
+                <SubsystemErrorBoundary assetId={model.instanceId} subsystemName="DeformableAperture">
+                  <DeformableAperture id={apertureConfig.id} config={apertureConfig} />
+                </SubsystemErrorBoundary>
+              </group>
+            )}
+
             {selectedBoneObj && mode === 'pose' && (
                <TransformControls object={selectedBoneObj} mode={transformMode} size={0.5} />
             )}
@@ -924,20 +965,73 @@ function UserGLB({ model }: { model: SpawnedModel }) {
 
   return (
     <>
-      <RigidBody 
-        ref={rigidBodyRef} 
-        position={model.position} 
-        type={(model.physicsMode === 'kinematicPosition' || mode === 'pose') ? 'kinematicPosition' : 'dynamic'}
-        colliders={false}
-        restitution={0.2} 
-        friction={0.7} 
-        mass={50}
-        ccd={true}
-        enabledRotations={enabledRotations as [boolean, boolean, boolean]}
+      {/* 1. Optional Model Physics Representation with Canonical Mesh Fallback */}
+      <SubsystemErrorBoundary 
+        assetId={model.instanceId}
+        subsystemName="ModelPhysics"
+        fallback={
+          <primitive 
+            object={clonedScene} 
+            position={ColliderValidator.validateVector3(model.position)} 
+            scale={safeScale} 
+            castShadow 
+            receiveShadow 
+            onPointerDown={handlePointerDown} 
+          />
+        }
       >
-        <CapsuleCollider args={[0.8 * scale, 0.3 * scale]} position={[0, 1.1 * scale, 0]} />
-        <primitive object={clonedScene} position={[0, model.yOffset || 0, 0]} scale={scale} castShadow receiveShadow onPointerDown={handlePointerDown} />
-      </RigidBody>
+        <RigidBody 
+          ref={rigidBodyRef} 
+          position={ColliderValidator.validateVector3(model.position)} 
+          type={(model.physicsMode === 'kinematicPosition' || mode === 'pose') ? 'kinematicPosition' : 'dynamic'}
+          colliders={false}
+          restitution={0.2} 
+          friction={0.7} 
+          mass={50}
+          ccd={true}
+          enabledRotations={enabledRotations as [boolean, boolean, boolean]}
+        >
+          <CapsuleCollider 
+            args={ColliderValidator.toCapsuleColliderArgs(0.8, 0.3, safeScale)} 
+            position={ColliderValidator.validateVector3([0, 1.1 * safeScale, 0])} 
+          />
+          {/* Canonical Render Mesh mounted inside RigidBody to track transform */}
+          <primitive 
+            object={clonedScene} 
+            position={ColliderValidator.validateVector3([0, model.yOffset || 0, 0])} 
+            scale={safeScale} 
+            castShadow 
+            receiveShadow 
+            onPointerDown={handlePointerDown} 
+          />
+        </RigidBody>
+      </SubsystemErrorBoundary>
+
+      {/* 2. Character Runtime Pose Resolver */}
+      <SubsystemErrorBoundary assetId={model.instanceId} subsystemName="CharacterPoseResolver">
+        <CharacterPoseResolver bones={allBones} />
+      </SubsystemErrorBoundary>
+
+      {/* 3. Optional Mesh Simulation Binding */}
+      <SubsystemErrorBoundary assetId={model.instanceId} subsystemName="MeshSimulation">
+        <MeshSimulationBinding model={model} scene={clonedScene} scale={scale} />
+      </SubsystemErrorBoundary>
+
+      {/* 4. Optional Secondary Motion */}
+      <SubsystemErrorBoundary assetId={model.instanceId} subsystemName="SecondaryMotion">
+        {secondaryMotionChains.map((chain, idx) => (
+            <DeformableRegion key={`chain-${idx}`} bones={chain.bones} stiffness={100} damping={15} />
+        ))}
+      </SubsystemErrorBoundary>
+
+      {/* 5. Optional Deformable Aperture (Isolated from RigidBody context) */}
+      {enableDeformableApertures && apertureConfig && (
+        <group position={ColliderValidator.validateVector3(model.position)}>
+          <SubsystemErrorBoundary assetId={model.instanceId} subsystemName="DeformableAperture">
+            <DeformableAperture id={apertureConfig.id} config={apertureConfig} />
+          </SubsystemErrorBoundary>
+        </group>
+      )}
       
       {selectedBoneObj && mode === 'pose' && (
          <TransformControls object={selectedBoneObj} mode={transformMode} size={0.5} />
@@ -953,6 +1047,7 @@ function UserGLB({ model }: { model: SpawnedModel }) {
 function InteractionController() {
   const { camera, pointer, raycaster, scene } = useThree();
   const mode = useSandboxStore((state) => state.mode);
+  const physicsBackend = useSandboxStore((state) => state.physicsBackend);
   const projectileType = useSandboxStore((state) => state.projectileType);
   const projectileColor = useSandboxStore((state) => state.projectileColor);
   const projectileViscosity = useSandboxStore((state) => state.projectileViscosity);
@@ -1006,6 +1101,7 @@ function InteractionController() {
 export default function SandboxCanvas() {
   const gravity = useSandboxStore((state) => state.gravity);
   const mode = useSandboxStore((state) => state.mode);
+  const physicsBackend = useSandboxStore((state) => state.physicsBackend);
   
   const dofEnabled = useSandboxStore((state) => state.dofEnabled);
   const dofFocus = useSandboxStore((state) => state.dofFocus);
@@ -1016,7 +1112,7 @@ export default function SandboxCanvas() {
 
   return (
     <div className={`w-full h-full bg-slate-900 ${mode === 'throw' ? 'cursor-crosshair' : 'cursor-default'}`}>
-      <Canvas shadows camera={{ position: [0, 5, 12], fov: 50 }}>
+      <Canvas shadows={{ type: THREE.PCFShadowMap }} camera={{ position: [0, 5, 12], fov: 50 }}>
         <Suspense fallback={null}>
           <Sky sunPosition={[100, 20, 100]} />
           <Environment preset="park" />
@@ -1024,7 +1120,8 @@ export default function SandboxCanvas() {
           <ambientLight intensity={ambientLight} />
           <directionalLight castShadow position={[10, 20, 10]} intensity={dirLight} shadow-mapSize={[2048, 2048]} />
 
-          <Physics gravity={[0, gravity, 0]}>
+          <PhysicsBackendRunner />
+          <Physics gravity={[0, gravity, 0]} paused={physicsBackend === 'jolt'}>
             {/* Ground */}
             <RigidBody position={[0, -0.5, 0]} type="fixed" colliders="cuboid" friction={1}>
               <mesh receiveShadow>
@@ -1036,8 +1133,15 @@ export default function SandboxCanvas() {
             {/* Default interactable Dummy */}
             <Dummy />
             
+            {/* Backend Neutral Benchmark Scene */}
+            <PhysicsBenchmarkScene />
+            
+            {/* Motion Synthesis Obstacle Course */}
+            <ObstacleCourse />
+            
             {/* Any user uploaded models */}
             <UserModels />
+            <InteractiveTools />
 
             {/* Dynamic projectiles thrown by user */}
             <Projectiles />
@@ -1045,6 +1149,12 @@ export default function SandboxCanvas() {
           </Physics>
 
           <InteractionController />
+          
+          {/* Phase 1 & 7: In-canvas scene object audit runner */}
+          <SceneAuditRunner />
+
+          {/* Phase 5: Opt-in BVH Debug Visualizer */}
+          <BVHVisualizer />
           
           {dofEnabled && (
             <EffectComposer>

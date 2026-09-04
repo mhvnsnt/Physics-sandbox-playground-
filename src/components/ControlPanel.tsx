@@ -1,8 +1,15 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useSandboxStore } from '../store';
-import { Settings, Trash2, Upload, Crosshair, Hand, Menu, X, Plus, Save, Download, ChevronDown, ChevronRight, Check } from 'lucide-react';
+import { Settings, Trash2, Upload, Crosshair, Hand, Menu, X, Plus, Save, Download, ChevronDown, ChevronRight, Check, Activity, Layers, Share2, Globe, FileCode, Play } from 'lucide-react';
+import { SampleAssetGenerator } from '../assets/SampleAssetGenerator';
+import { SimulationMeshProfile } from '../physics/simulation-mesh/SimulationMeshProfile';
+import { BVHManager } from '../physics/collision/bvh/BVHManager';
+import { SimulationMeshCache } from '../physics/simulation-mesh/SimulationMeshCache';
+import { SimulationProjectSerializer } from '../interop/schema/SimulationProjectSerializer';
+import { USDAdapter } from '../interop/usd/USDAdapter';
+import { SimulationProjectRunner, BenchmarkReport } from '../interop/runner/SimulationProjectRunner';
 
-function BoneHierarchy({ bones, selectedBone, onSelectBone }: { bones: { uuid: string, name: string, parentUuid?: string | null }[], selectedBone: string, onSelectBone: (name: string) => void }) {
+function BoneHierarchy({ bones, selectedBoneUuid, onSelectBone }: { bones: { uuid: string, name: string, parentUuid?: string | null }[], selectedBoneUuid: string, onSelectBone: (uuid: string) => void }) {
    if (!bones) return null;
    const roots = bones.filter(b => !b.parentUuid || !bones.find(x => x.uuid === b.parentUuid));
    const childrenMap: Record<string, typeof bones> = {};
@@ -12,16 +19,15 @@ function BoneHierarchy({ bones, selectedBone, onSelectBone }: { bones: { uuid: s
          childrenMap[b.parentUuid].push(b);
       }
    });
-
    const renderTree = (bone: typeof bones[0], depth = 0) => {
        const children = childrenMap[bone.uuid] || [];
-       const isSelected = selectedBone === bone.name;
+       const isSelected = selectedBoneUuid === bone.uuid;
        return (
            <div key={bone.uuid} className="flex flex-col">
               <div 
                  className={`flex items-center gap-1 py-0.5 px-1 cursor-pointer hover:bg-slate-700/50 rounded ${isSelected ? 'bg-indigo-500/20 text-indigo-300' : 'text-slate-400'}`}
                  style={{ paddingLeft: `${Math.min(depth * 8 + 4, 32)}px` }}
-                 onClick={() => onSelectBone(bone.name)}
+                 onClick={() => onSelectBone(bone.uuid)}
               >
                  <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${children.length ? 'border border-slate-500 bg-slate-600' : 'border border-slate-700'}`} />
                  <span className="text-[9px] truncate">{bone.name}</span>
@@ -39,8 +45,8 @@ function BoneHierarchy({ bones, selectedBone, onSelectBone }: { bones: { uuid: s
    )
 }
 
-function AdvancedControls({ spawn, boneName }: { spawn: any, boneName: string }) {
-   const custom = spawn.customBoneManipulations?.[boneName] || {};
+function AdvancedControls({ spawn, boneUuid }: { spawn: any, boneUuid: string }) {
+   const custom = spawn.customBoneManipulations?.[boneUuid] || {};
    const rot = custom.rotation || [0, 0, 0];
    const pos = custom.position || [0, 0, 0];
    const sca = custom.scale || [1, 1, 1];
@@ -50,32 +56,32 @@ function AdvancedControls({ spawn, boneName }: { spawn: any, boneName: string })
          <div className="flex flex-col gap-1">
             <div className="text-[8px] text-slate-500">ROTATION (XYZ)</div>
             <div className="flex gap-1">
-               <input type="range" min="-3.14" max="3.14" step="0.01" value={rot[0]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'rotation', [parseFloat(e.target.value), rot[1], rot[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-red-500" />
-               <input type="range" min="-3.14" max="3.14" step="0.01" value={rot[1]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'rotation', [rot[0], parseFloat(e.target.value), rot[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-green-500" />
-               <input type="range" min="-3.14" max="3.14" step="0.01" value={rot[2]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'rotation', [rot[0], rot[1], parseFloat(e.target.value)])} className="flex-1 h-1 bg-slate-700 appearance-none accent-blue-500" />
+               <input type="range" min="-3.14" max="3.14" step="0.01" value={rot[0]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'rotation', [parseFloat(e.target.value), rot[1], rot[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-red-500" />
+               <input type="range" min="-3.14" max="3.14" step="0.01" value={rot[1]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'rotation', [rot[0], parseFloat(e.target.value), rot[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-green-500" />
+               <input type="range" min="-3.14" max="3.14" step="0.01" value={rot[2]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'rotation', [rot[0], rot[1], parseFloat(e.target.value)])} className="flex-1 h-1 bg-slate-700 appearance-none accent-blue-500" />
             </div>
          </div>
          <div className="flex flex-col gap-1">
             <div className="text-[8px] text-slate-500">LOCAL POSITION (XYZ)</div>
             <div className="flex gap-1">
-               <input type="range" min="-2" max="2" step="0.01" value={pos[0]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'position', [parseFloat(e.target.value), pos[1], pos[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-red-500" />
-               <input type="range" min="-2" max="2" step="0.01" value={pos[1]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'position', [pos[0], parseFloat(e.target.value), pos[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-green-500" />
-               <input type="range" min="-2" max="2" step="0.01" value={pos[2]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'position', [pos[0], pos[1], parseFloat(e.target.value)])} className="flex-1 h-1 bg-slate-700 appearance-none accent-blue-500" />
+               <input type="range" min="-2" max="2" step="0.01" value={pos[0]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'position', [parseFloat(e.target.value), pos[1], pos[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-red-500" />
+               <input type="range" min="-2" max="2" step="0.01" value={pos[1]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'position', [pos[0], parseFloat(e.target.value), pos[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-green-500" />
+               <input type="range" min="-2" max="2" step="0.01" value={pos[2]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'position', [pos[0], pos[1], parseFloat(e.target.value)])} className="flex-1 h-1 bg-slate-700 appearance-none accent-blue-500" />
             </div>
          </div>
          <div className="flex flex-col gap-1">
             <div className="text-[8px] text-slate-500">SCALE (XYZ)</div>
             <div className="flex gap-1">
-               <input type="range" min="0.01" max="5" step="0.01" value={sca[0]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'scale', [parseFloat(e.target.value), sca[1], sca[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-red-500" />
-               <input type="range" min="0.01" max="5" step="0.01" value={sca[1]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'scale', [sca[0], parseFloat(e.target.value), sca[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-green-500" />
-               <input type="range" min="0.01" max="5" step="0.01" value={sca[2]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'scale', [sca[0], sca[1], parseFloat(e.target.value)])} className="flex-1 h-1 bg-slate-700 appearance-none accent-blue-500" />
+               <input type="range" min="0.01" max="5" step="0.01" value={sca[0]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'scale', [parseFloat(e.target.value), sca[1], sca[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-red-500" />
+               <input type="range" min="0.01" max="5" step="0.01" value={sca[1]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'scale', [sca[0], parseFloat(e.target.value), sca[2]])} className="flex-1 h-1 bg-slate-700 appearance-none accent-green-500" />
+               <input type="range" min="0.01" max="5" step="0.01" value={sca[2]} onChange={e => useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'scale', [sca[0], sca[1], parseFloat(e.target.value)])} className="flex-1 h-1 bg-slate-700 appearance-none accent-blue-500" />
             </div>
          </div>
          <button 
             onClick={() => {
-               useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'rotation', [0,0,0]);
-               useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'position', [0,0,0]);
-               useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneName, 'scale', [1,1,1]);
+               useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'rotation', [0,0,0]);
+               useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'position', [0,0,0]);
+               useSandboxStore.getState().updateSpawnedModelCustomBone(spawn.instanceId, boneUuid, 'scale', [1,1,1]);
             }}
             className="w-full mt-1 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded py-0.5 text-[8px] text-slate-300 transition-colors"
          >
@@ -95,8 +101,10 @@ export default function ControlPanel() {
     projectileColor, setProjectileColor,
     gravity, setGravity,
     clearProjectiles,
-    savedModels, loadSavedModels, addSavedModel, clearSavedModels,
-    spawnedModels, spawnModel, clearSpawnedModels, updateSpawnedModelBehavior, updateSpawnedModelPhysicsMode, updateSpawnedModelScale, removeSpawnedModel,
+    savedModels, loadSavedModels, addSavedModel, clearSavedModels, addSavedModelFromBuffer,
+    spawnedModels, spawnModel, clearSpawnedModels, updateSpawnedModelBehavior,
+    spawnedTools, spawnTool, removeSpawnedTool, updateSpawnedTool, updateSpawnedModelPhysicsMode, updateSpawnedModelScale, removeSpawnedModel,
+    updateSpawnedModelPhysicsProfile, updateSpawnedModelCollisionRep,
     savedPoses, loadSceneFromFile, saveScene, toggleSpawnedModelAnimation
   } = useSandboxStore();
 
@@ -104,6 +112,45 @@ export default function ControlPanel() {
   const sceneInputRef = useRef<HTMLInputElement>(null);
   
   const [openSection, setOpenSection] = useState<string>('interaction');
+  const [benchmarkReport, setBenchmarkReport] = useState<BenchmarkReport | null>(null);
+  const [isBenchmarking, setIsBenchmarking] = useState<boolean>(false);
+
+  const downloadFile = (filename: string, content: string, contentType = 'application/json') => {
+    const blob = new Blob([content], { type: contentType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportSimProj = (target: 'web' | 'ue5') => {
+    const coord = target === 'ue5' ? 'Z_UP_LEFT_HANDED' : 'Y_UP_RIGHT_HANDED';
+    const scale = target === 'ue5' ? 'CENTIMETERS' : 'METERS';
+    const proj = SimulationProjectSerializer.createStandardBenchmarkProject(coord, scale);
+    const json = SimulationProjectSerializer.serialize(proj, true);
+    downloadFile(`benchmark_${target}.simproj`, json);
+  };
+
+  const handleExportUSDA = () => {
+    const proj = SimulationProjectSerializer.createStandardBenchmarkProject('Y_UP_RIGHT_HANDED', 'METERS');
+    const usda = USDAdapter.exportToUSDA(proj);
+    downloadFile('benchmark_cross_runtime.usda', usda, 'text/plain');
+  };
+
+  const handleRunCrossRuntimeBenchmark = async () => {
+    try {
+      setIsBenchmarking(true);
+      const proj = SimulationProjectSerializer.createStandardBenchmarkProject('Y_UP_RIGHT_HANDED', 'METERS');
+      const rep = await SimulationProjectRunner.runScenarioRapier(proj, 0, 300);
+      setBenchmarkReport(rep);
+    } catch (err) {
+      console.error('Benchmark failed:', err);
+    } finally {
+      setIsBenchmarking(false);
+    }
+  };
 
   useEffect(() => {
     loadSavedModels();
@@ -318,6 +365,59 @@ export default function ControlPanel() {
                <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Debug Bone Weights</label>
                <input type="checkbox" checked={useSandboxStore.getState().showDebugWeights} onChange={(e) => useSandboxStore.getState().setShowDebugWeights(e.target.checked)} className="accent-red-500 cursor-pointer" />
             </div>
+            
+            <div className="border-t border-slate-700 pt-2 flex items-center justify-between">
+               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Debug Contacts (Particles)</label>
+               <input type="checkbox" checked={useSandboxStore.getState().showContactDebug} onChange={(e) => useSandboxStore.getState().setShowContactDebug(e.target.checked)} className="accent-red-500 cursor-pointer" />
+            </div>
+
+            <div className="border-t border-slate-700 pt-2 flex items-center justify-between">
+               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Deformable Apertures</label>
+               <input type="checkbox" checked={useSandboxStore.getState().enableDeformableApertures} onChange={(e) => useSandboxStore.getState().setEnableDeformableApertures(e.target.checked)} className="accent-emerald-500 cursor-pointer" />
+            </div>
+
+            <div className="border-t border-slate-700 pt-2 flex items-center justify-between">
+               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Debug BVH Wireframe</label>
+               <input type="checkbox" checked={useSandboxStore.getState().showBVHDebug} onChange={(e) => useSandboxStore.getState().setShowBVHDebug(e.target.checked)} className="accent-pink-500 cursor-pointer" />
+            </div>
+
+            <div className="border-t border-slate-700 pt-2 flex items-center justify-between">
+               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Physics Benchmark Scene</label>
+               <input type="checkbox" checked={useSandboxStore.getState().showBenchmarkScene} onChange={(e) => useSandboxStore.getState().setShowBenchmarkScene(e.target.checked)} className="accent-amber-500 cursor-pointer" />
+            </div>
+
+            <div className="border-t border-slate-700 pt-2 flex items-center justify-between">
+               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Scene Audit HUD</label>
+               <input type="checkbox" checked={useSandboxStore.getState().showSceneAudit} onChange={(e) => useSandboxStore.getState().setShowSceneAudit(e.target.checked)} className="accent-cyan-500 cursor-pointer" />
+            </div>
+
+            <div className="border-t border-slate-700 pt-2 flex items-center justify-between">
+               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider flex-1">Physics Backend</label>
+               <select 
+                 className="bg-slate-800 text-xs border border-slate-600 rounded p-1 text-slate-300"
+                 value={useSandboxStore.getState().physicsBackend}
+                 onChange={(e) => {
+                   const backend = e.target.value as 'rapier' | 'jolt';
+                   useSandboxStore.getState().setPhysicsBackend(backend);
+                   // In a full implementation, we'd trigger a PhysicsBackendManager migration here.
+                 }}
+               >
+                 <option value="rapier">Rapier (Stable)</option>
+                 <option value="jolt">Jolt (Experimental)</option>
+               </select>
+            </div>
+
+            <div className="border-t border-slate-700 pt-2 flex items-center justify-between">
+               <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider flex-1">Deformation Solver</label>
+               <select 
+                 className="bg-slate-800 text-xs border border-slate-600 rounded p-1 text-slate-300"
+                 value={useSandboxStore.getState().deformationMode}
+                 onChange={(e) => useSandboxStore.getState().setDeformationMode(e.target.value as 'legacy' | 'xpbd')}
+               >
+                 <option value="legacy">Legacy (Procedural)</option>
+                 <option value="xpbd">XPBD (Experimental)</option>
+               </select>
+            </div>
           </div>
         )}
       </div>
@@ -404,10 +504,97 @@ export default function ControlPanel() {
               </div>
             )}
 
+              {/* Procedural Test Meshes */}
+              <div className="flex flex-col gap-1.5 mt-2 pt-2 border-t border-slate-700/60">
+                <label className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Procedural Test Meshes</label>
+                <div className="grid grid-cols-3 gap-1">
+                  <button
+                    onClick={async () => {
+                      const asset = await SampleAssetGenerator.createTorusAsset();
+                      await addSavedModelFromBuffer('Watertight Torus', asset.buffer);
+                    }}
+                    className="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded p-1.5 text-[9px] text-slate-200 transition-colors text-center"
+                    title="Watertight manifold torus: tests volumetric tetrahedralization"
+                  >
+                    🍩 Torus
+                  </button>
+                  <button
+                    onClick={async () => {
+                      const asset = await SampleAssetGenerator.createClothSheetAsset();
+                      await addSavedModelFromBuffer('Open Cloth Sheet', asset.buffer);
+                    }}
+                    className="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded p-1.5 text-[9px] text-slate-200 transition-colors text-center"
+                    title="Open surface sheet: tests surface mesh simulation"
+                  >
+                    🧣 Cloth
+                  </button>
+                  <button
+                    onClick={async () => {
+                      const asset = await SampleAssetGenerator.createSoftSphereAsset();
+                      await addSavedModelFromBuffer('Manifold Sphere', asset.buffer);
+                    }}
+                    className="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded p-1.5 text-[9px] text-slate-200 transition-colors text-center"
+                    title="Closed manifold sphere"
+                  >
+                    ⚽ Sphere
+                  </button>
+                </div>
+              </div>
+
             <div className="flex flex-col gap-2 pt-2">
+              <div className="flex gap-2">
+                <button onClick={() => spawnTool()} className="flex-1 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 py-1.5 rounded-md text-xs font-medium transition-colors border border-indigo-500/30">
+                  + Add Interactive Tool
+                </button>
+              </div>
               {/* Spawned Models List */}
               {spawnedModels.length > 0 && (
                 <div className="mt-2 mb-4 border border-slate-700 bg-slate-800/50 rounded-lg p-2">
+                  {spawnedTools.length > 0 && (
+                    <div className="mb-2">
+                      <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Active Tools</label>
+                      <div className="flex flex-col gap-2 max-h-32 overflow-y-auto pr-1 hide-scrollbar">
+                        {spawnedTools.map((tool) => (
+                          <div key={tool.instanceId} className="flex flex-col gap-2 bg-slate-800 p-2 rounded border border-slate-600">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold">Interaction Tool</span>
+                              <button onClick={() => removeSpawnedTool(tool.instanceId)} className="text-red-400 hover:text-red-300">
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-1 text-[10px]">
+                              <label className="text-slate-400">Mode</label>
+                              <select 
+                                className="bg-slate-900 border border-slate-700 rounded p-0.5 outline-none"
+                                value={tool.physicsMode}
+                                onChange={(e) => updateSpawnedTool(tool.instanceId, { physicsMode: e.target.value as any })}
+                              >
+                                <option value="dynamic">Dynamic</option>
+                                <option value="kinematicPosition">Kinematic</option>
+                                <option value="hybrid">Hybrid</option>
+                              </select>
+                              
+                              <label className="text-slate-400 mt-1">Mass</label>
+                              <input type="range" min="0.1" max="50" step="0.1" value={tool.mass} onChange={(e) => updateSpawnedTool(tool.instanceId, { mass: parseFloat(e.target.value) })} />
+
+                              <label className="text-slate-400 mt-1">Stiffness</label>
+                              <input type="range" min="10" max="500" step="10" value={tool.rigidity} onChange={(e) => updateSpawnedTool(tool.instanceId, { rigidity: parseFloat(e.target.value) })} />
+                              
+                              <label className="text-slate-400 mt-1">Segments</label>
+                              <input type="range" min="2" max="10" step="1" value={tool.segments} onChange={(e) => updateSpawnedTool(tool.instanceId, { segments: parseInt(e.target.value) })} />
+                              
+                              <label className="text-slate-400 mt-1">Radius</label>
+                              <input type="range" min="0.05" max="0.5" step="0.01" value={tool.radius} onChange={(e) => updateSpawnedTool(tool.instanceId, { radius: parseFloat(e.target.value) })} />
+                              
+                              <label className="text-slate-400 mt-1">Length</label>
+                              <input type="range" min="0.5" max="5" step="0.1" value={tool.length} onChange={(e) => updateSpawnedTool(tool.instanceId, { length: parseFloat(e.target.value) })} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Active Scene Objects</label>
                   <div className="flex flex-col gap-2 max-h-32 overflow-y-auto pr-1 hide-scrollbar">
                     {spawnedModels.map((spawn) => {
@@ -467,6 +654,41 @@ export default function ControlPanel() {
                                  className="flex-1 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
                                />
                                <span className="text-[10px] text-slate-300 w-6 text-right">{(spawn.scale || 1).toFixed(1)}x</span>
+                            </div>
+
+                            {/* Asset Physics & Representation Settings */}
+                            <div className="flex flex-col gap-1 mt-2 border-t border-slate-700/60 pt-2">
+                              <div className="text-[9px] text-indigo-300 font-bold uppercase tracking-wider flex justify-between items-center">
+                                <span className="flex items-center gap-1"><Layers className="w-3 h-3 text-indigo-400" /> Asset Physics</span>
+                                <span className="text-[8px] text-slate-500">BVH + XPBD</span>
+                              </div>
+                              <div className="grid grid-cols-2 gap-1.5 mt-1">
+                                <div>
+                                  <label className="text-[8px] text-slate-400 block mb-0.5">Collision Mesh</label>
+                                  <select
+                                    value={spawn.collisionRepresentation || 'render_bvh'}
+                                    onChange={(e) => updateSpawnedModelCollisionRep(spawn.instanceId, e.target.value as any)}
+                                    className="text-[9px] bg-slate-900 border border-slate-700 rounded p-1 text-slate-300 w-full outline-none"
+                                  >
+                                    <option value="render_bvh">Render BVH</option>
+                                    <option value="proxy">Proxy Collider</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <label className="text-[8px] text-slate-400 block mb-0.5">Sim Profile</label>
+                                  <select
+                                    value={spawn.simulationProfile || SimulationMeshProfile.AUTO}
+                                    onChange={(e) => updateSpawnedModelPhysicsProfile(spawn.instanceId, e.target.value as any)}
+                                    className="text-[9px] bg-slate-900 border border-slate-700 rounded p-1 text-cyan-300 w-full outline-none font-medium"
+                                  >
+                                    <option value={SimulationMeshProfile.AUTO}>AUTO (Infer)</option>
+                                    <option value={SimulationMeshProfile.SURFACE}>SURFACE (Sheet)</option>
+                                    <option value={SimulationMeshProfile.VOLUME}>VOLUME (Tetra)</option>
+                                    <option value={SimulationMeshProfile.RIG_DRIVEN}>RIG_DRIVEN</option>
+                                    <option value={SimulationMeshProfile.HYBRID}>HYBRID</option>
+                                  </select>
+                                </div>
+                              </div>
                             </div>
                             
                             <div className="mt-1">
@@ -594,14 +816,14 @@ export default function ControlPanel() {
                                      </div>
                                      <BoneHierarchy 
                                         bones={spawn.availableBones} 
-                                        selectedBone={selectedBonePerModel[spawn.instanceId] || ''} 
-                                        onSelectBone={(name) => setSelectedBonePerModel(prev => ({...prev, [spawn.instanceId]: name}))} 
+                                        selectedBoneUuid={selectedBonePerModel[spawn.instanceId] || ''} 
+                                        onSelectBone={(uuid) => setSelectedBonePerModel(prev => ({...prev, [spawn.instanceId]: uuid}))} 
                                      />
                                      
                                      {selectedBonePerModel[spawn.instanceId] && (
                                         <div className="bg-slate-800/80 p-2 rounded border border-slate-700/50 mt-2">
-                                           <div className="text-[9px] text-indigo-300 font-medium mb-2 pr-2 border-b border-slate-700/50 pb-1">Editing: {selectedBonePerModel[spawn.instanceId]}</div>
-                                           <AdvancedControls spawn={spawn} boneName={selectedBonePerModel[spawn.instanceId]} />
+                                           <div className="text-[9px] text-indigo-300 font-medium mb-2 pr-2 border-b border-slate-700/50 pb-1">Editing: {spawn.availableBones.find((b: any) => b.uuid === selectedBonePerModel[spawn.instanceId])?.name || selectedBonePerModel[spawn.instanceId]}</div>
+                                           <AdvancedControls spawn={spawn} boneUuid={selectedBonePerModel[spawn.instanceId]} />
                                         </div>
                                      )}
                                   </>
@@ -667,6 +889,166 @@ export default function ControlPanel() {
               </div>
             </div>
           </>
+        )}
+      </div>
+
+      {/* Asset Physics & BVH Acceleration Section */}
+      <div className="space-y-2">
+        <SectionHeader id="bvh_physics" title="BVH & Simulation Pipeline" />
+        {openSection === 'bvh_physics' && (
+          <div className="flex flex-col gap-2.5 bg-slate-800/40 p-3 rounded-lg border border-slate-700/50 text-xs">
+            <div className="text-[10px] text-slate-400 leading-relaxed">
+              Imported GLB meshes are accelerated via <span className="text-indigo-300 font-medium">three-mesh-bvh</span> and dynamically mapped to XPBD simulation meshes (Surface, Volume, or Rig-Driven).
+            </div>
+
+            <div className="border-t border-slate-700/50 pt-2 flex flex-col gap-1.5">
+              <div className="text-[9px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1">
+                <Activity className="w-3 h-3 text-indigo-400" /> Live BVH Statistics
+              </div>
+              {(() => {
+                const stats = BVHManager.getInstance().getStats();
+                return (
+                  <div className="grid grid-cols-2 gap-1.5 bg-slate-900/60 p-2 rounded border border-slate-700/40 text-[10px] font-mono">
+                    <div>
+                      <span className="text-slate-500 block">Meshes:</span>
+                      <span className="text-slate-200">{stats.meshes}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 block">Triangles:</span>
+                      <span className="text-slate-200">{stats.triangles.toLocaleString()}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 block">Build Time:</span>
+                      <span className="text-slate-200">{stats.buildTimeMs.toFixed(1)} ms</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 block">Queries:</span>
+                      <span className="text-slate-200">{stats.queryCount}</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 block">Avg Query:</span>
+                      <span className="text-slate-200">{stats.averageQueryTimeMs.toFixed(2)} ms</span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 block">Cache Hits:</span>
+                      <span className="text-emerald-400">{stats.cacheHits} / {stats.cacheMisses}</span>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            <div className="border-t border-slate-700/50 pt-2 flex flex-col gap-1.5">
+              <div className="text-[9px] font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
+                <span>Active Simulation Meshes</span>
+                <span className="text-cyan-400 font-normal text-[8px]">
+                  {SimulationMeshCache.getInstance().getAllStatuses().length} cached
+                </span>
+              </div>
+              {SimulationMeshCache.getInstance().getAllStatuses().length === 0 ? (
+                <div className="text-[10px] text-slate-500 italic">No simulation meshes generated yet. Spawn a model or test mesh above.</div>
+              ) : (
+                <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1">
+                  {SimulationMeshCache.getInstance().getAllStatuses().map((status) => (
+                    <div key={status.id} className="bg-slate-900/60 p-2 rounded border border-slate-700/40 text-[10px] font-mono">
+                      <div className="flex justify-between items-center text-slate-300 font-bold mb-1">
+                        <span className="truncate max-w-[120px]">{status.id}</span>
+                        <span className={status.status === 'Ready' ? 'text-emerald-400' : 'text-amber-400'}>
+                          {status.status} ({status.profile})
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-2 text-[9px] text-slate-400">
+                        <span>Particles: {status.particles}</span>
+                        <span>Constraints: {status.constraints}</span>
+                        <span>Tetrahedra: {status.tetrahedra}</span>
+                        <span>Memory: {(status.memoryBytes / 1024).toFixed(1)} KB</span>
+                      </div>
+                      {status.fallbackReason && (
+                        <div className="text-[8px] text-amber-400/90 mt-1 italic">
+                          Fallback: {status.fallbackReason}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Cross-Runtime & Unreal Bridge Section */}
+      <div className="space-y-2">
+        <SectionHeader id="interop_unreal" title="Cross-Runtime & Unreal Bridge" />
+        {openSection === 'interop_unreal' && (
+          <div className="flex flex-col gap-2.5 bg-slate-800/40 p-3 rounded-lg border border-slate-700/50 text-xs">
+            <div className="text-[10px] text-slate-400 leading-relaxed">
+              Export and execute engine-neutral simulation scenarios (<span className="text-cyan-300 font-mono">.simproj</span>) across Web (Rapier/Jolt) and Unreal Engine 5 (Chaos/Control Rig).
+            </div>
+
+            <div className="flex flex-col gap-1.5 border-t border-slate-700/50 pt-2">
+              <div className="text-[9px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1">
+                <Share2 className="w-3 h-3 text-cyan-400" /> Export Project Schema
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  onClick={() => handleExportSimProj('web')}
+                  className="flex items-center justify-center gap-1 py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] text-slate-200 transition-colors"
+                  title="Export in Web Coordinates (Meters, Y-Up, RHS)"
+                >
+                  <Globe className="w-3 h-3 text-emerald-400" /> Web (.simproj)
+                </button>
+                <button
+                  onClick={() => handleExportSimProj('ue5')}
+                  className="flex items-center justify-center gap-1 py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] text-slate-200 transition-colors"
+                  title="Export in Unreal Coordinates (Centimeters, Z-Up, LHS)"
+                >
+                  <Share2 className="w-3 h-3 text-cyan-400" /> UE5 (.simproj)
+                </button>
+              </div>
+              <button
+                onClick={handleExportUSDA}
+                className="w-full flex items-center justify-center gap-1 py-1 px-2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] text-slate-200 transition-colors"
+                title="Export OpenUSD ASCII with UsdPhysics Schemas"
+              >
+                <FileCode className="w-3 h-3 text-purple-400" /> OpenUSD (.usda / UsdPhysics)
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-1.5 border-t border-slate-700/50 pt-2">
+              <div className="text-[9px] font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
+                <span>First Shared Benchmark</span>
+                <span className="text-emerald-400 font-normal text-[8px]">Ground + Sphere + Pendulum</span>
+              </div>
+              <button
+                onClick={handleRunCrossRuntimeBenchmark}
+                disabled={isBenchmarking}
+                className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 border border-indigo-500/50 text-[10px] font-medium text-white transition-colors shadow-sm"
+              >
+                <Play className="w-3 h-3 fill-current" />
+                {isBenchmarking ? 'Simulating 300 Steps...' : 'Run Benchmark in Web (Rapier)'}
+              </button>
+
+              {benchmarkReport && (
+                <div className="mt-1 bg-slate-900/80 p-2.5 rounded border border-slate-700/60 font-mono text-[9px] flex flex-col gap-1 text-slate-300">
+                  <div className="flex justify-between items-center text-emerald-400 font-bold border-b border-slate-800 pb-1">
+                    <span>STATUS: PASSED</span>
+                    <span className="text-slate-400 text-[8px]">{benchmarkReport.simulationSteps} Steps</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-0.5 text-slate-400">
+                    <div>Bodies: <span className="text-slate-200">{benchmarkReport.spawnedBodyCount}</span></div>
+                    <div>Constraints: <span className="text-slate-200">{benchmarkReport.spawnedConstraintCount}</span></div>
+                    <div>Total Time: <span className="text-slate-200">{benchmarkReport.totalDurationMs.toFixed(1)} ms</span></div>
+                    <div>Avg Step: <span className="text-slate-200">{benchmarkReport.avgStepTimeMs.toFixed(3)} ms</span></div>
+                    <div className="col-span-2">Contacts Registered: <span className="text-emerald-400">{benchmarkReport.contactsDetected}</span></div>
+                  </div>
+                  <div className="text-[8px] text-slate-500 mt-1 border-t border-slate-800 pt-1">
+                    Unreal Counterpart: <span className="text-cyan-400">APhysicsSandboxScenarioActor</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </div>

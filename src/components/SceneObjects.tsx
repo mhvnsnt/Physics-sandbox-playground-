@@ -4,6 +4,44 @@ import { RigidBody, CuboidCollider, BallCollider, InstancedRigidBodies, RapierRi
 import { useSandboxStore } from '../store';
 import * as THREE from 'three';
 
+export function ObstacleCourse() {
+  return (
+    <group position={[5, 0, -5]}>
+      {/* Incline */}
+      <RigidBody type="fixed" position={[0, -0.5, 0]} rotation={[0.2, 0, 0]}>
+        <mesh receiveShadow>
+          <boxGeometry args={[4, 1, 4]} />
+          <meshStandardMaterial color="#8b5cf6" />
+        </mesh>
+      </RigidBody>
+      
+      {/* Decline */}
+      <RigidBody type="fixed" position={[0, -0.5, -4.5]} rotation={[-0.2, 0, 0]}>
+        <mesh receiveShadow>
+          <boxGeometry args={[4, 1, 4]} />
+          <meshStandardMaterial color="#ec4899" />
+        </mesh>
+      </RigidBody>
+      
+      {/* Small obstacle */}
+      <RigidBody type="fixed" position={[3, 0.25, -2]}>
+        <mesh receiveShadow>
+          <boxGeometry args={[1, 0.5, 1]} />
+          <meshStandardMaterial color="#f59e0b" />
+        </mesh>
+      </RigidBody>
+      
+      {/* Raised platform */}
+      <RigidBody type="fixed" position={[-3, 0.5, -2]}>
+        <mesh receiveShadow>
+          <boxGeometry args={[2, 1, 2]} />
+          <meshStandardMaterial color="#10b981" />
+        </mesh>
+      </RigidBody>
+    </group>
+  );
+}
+
 export function Dummy() {
   const torsoRef = useRef<RapierRigidBody>(null);
 
@@ -40,7 +78,6 @@ export function Dummy() {
 
 export function ParticleSystem() {
   const particles = useSandboxStore((state) => state.particles);
-  useFrame((state) => state.clock.getElapsedTime()); // just to trigger re-renders or use a ref
 
   return (
     <>

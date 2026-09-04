@@ -11,8 +11,11 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@gltf-transform/core": "^4.5.0",
+    "@gltf-transform/extensions": "^4.5.0",
+    "@gltf-transform/functions": "^4.5.0",
     "@google/genai": "^2.4.0",
-    "@react-three/drei": "^10.7.7",
+    "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.6.1",
     "@react-three/postprocessing": "^3.0.4",
     "@react-three/rapier": "^2.2.0",
@@ -21,11 +24,14 @@
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "idb-keyval": "^6.2.4",
+    "jolt-physics": "^1.1.0",
     "lucide-react": "^0.546.0",
+    "meshoptimizer": "^1.2.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "three": "^0.184.0",
+    "three-mesh-bvh": "^0.9.14",
     "three-stdlib": "^2.36.1",
     "vite": "^6.2.3",
     "zustand": "^5.0.14"

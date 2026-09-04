@@ -1,0 +1,131 @@
+#usda 1.0
+(
+    doc = "Cross-Runtime Baseline Physics Benchmark"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Xform "PhysicsWorld" (
+    prepend apiSchemas = ["PhysicsSceneAPI"]
+)
+{
+    vector3f physics:gravity = (0, -9.81, 0)
+
+    def Xform "Ground" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+    )
+    {
+        bool physics:rigidBodyEnabled = true
+        bool physics:kinematicEnabled = false
+        double3 xformOp:translate = (0, -0.5, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "Collider_col_ground" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            bool physics:collisionEnabled = true
+            double size = 1.0
+            float3 xformOp:scale = (50, 1, 50)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Obstacle_Pillar" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+    )
+    {
+        bool physics:rigidBodyEnabled = true
+        bool physics:kinematicEnabled = false
+        double3 xformOp:translate = (3, 1.5, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "Collider_col_pillar" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            bool physics:collisionEnabled = true
+            double size = 1.0
+            float3 xformOp:scale = (1, 3, 1)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Dynamic_Sphere" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+    )
+    {
+        bool physics:rigidBodyEnabled = true
+        bool physics:kinematicEnabled = false
+        float physics:mass = 25
+        float physics:linearDamping = 0.05
+        float physics:angularDamping = 0.1
+        double3 xformOp:translate = (0, 6, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Sphere "Collider_col_sphere" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            bool physics:collisionEnabled = true
+            double radius = 0.6
+        }
+    }
+
+    def Xform "Anchor" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+    )
+    {
+        bool physics:rigidBodyEnabled = true
+        bool physics:kinematicEnabled = false
+        double3 xformOp:translate = (-2.5, 4.5, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "Collider_col_anchor" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            bool physics:collisionEnabled = true
+            double size = 1.0
+            float3 xformOp:scale = (0.4, 0.4, 0.4)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Xform "Pendulum" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI"]
+    )
+    {
+        bool physics:rigidBodyEnabled = true
+        bool physics:kinematicEnabled = false
+        float physics:mass = 10
+        float physics:linearDamping = 0.02
+        float physics:angularDamping = 0.05
+        double3 xformOp:translate = (-2.5, 2.5, 0)
+        quatf xformOp:orient = (1, 0, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
+
+        def Cube "Collider_col_pendulum" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            bool physics:collisionEnabled = true
+            double size = 1.0
+            float3 xformOp:scale = (0.8, 0.8, 0.8)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def PhysicsRevoluteJoint "Pendulum_Revolute_Joint"
+    {
+        rel physics:body0 = </PhysicsWorld/body_anchor>
+        rel physics:body1 = </PhysicsWorld/body_pendulum>
+        point3f physics:localPos0 = (0, 0, 0)
+        point3f physics:localPos1 = (0, 2, 0)
+    }
+
+}

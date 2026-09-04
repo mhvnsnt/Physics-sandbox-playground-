@@ -1,0 +1,568 @@
+{
+  "metadata": {
+    "schemaVersion": "1.0.0",
+    "projectId": "proj_cross_runtime_benchmark_001",
+    "projectName": "Cross-Runtime Baseline Physics Benchmark",
+    "author": "Physics Playground Interchange",
+    "createdAt": "2026-09-03T00:44:57.022Z",
+    "updatedAt": "2026-09-03T00:44:57.022Z",
+    "description": "Canonical benchmark comparing Web (Rapier/Jolt) and Unreal Engine (Chaos) execution",
+    "coordinateSystem": "Y_UP_RIGHT_HANDED",
+    "unitScale": "METERS",
+    "gravity": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    },
+    "fixedTimeStep": 0.016666666666666666,
+    "maxSubSteps": 4
+  },
+  "assetLibrary": {
+    "sourceAssets": [
+      {
+        "id": "asset_primitives",
+        "name": "Standard Geometric Primitives",
+        "format": "GLB"
+      }
+    ],
+    "runtimeAssets": [
+      {
+        "id": "runtime_box",
+        "sourceAssetId": "asset_primitives",
+        "downsampled": false,
+        "vertexCount": 24,
+        "triangleCount": 12,
+        "hasNormals": true,
+        "hasSkinning": false,
+        "hasMorphTargets": false,
+        "boundsMin": {
+          "x": -1,
+          "y": -1,
+          "z": -1
+        },
+        "boundsMax": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      }
+    ],
+    "assetMetadata": [
+      {
+        "assetId": "asset_primitives",
+        "isWatertight": true,
+        "isManifold": true,
+        "openBoundaries": 0,
+        "signedVolume": 8,
+        "recommendedProfile": "VOLUME",
+        "bvhOptimized": true
+      }
+    ]
+  },
+  "characters": [
+    {
+      "id": "char_standard_ragdoll",
+      "name": "Standard 3-Bone Pendulum Chain",
+      "assetId": "asset_primitives",
+      "rigGraph": {
+        "id": "rig_pendulum_chain",
+        "rootBoneName": "root",
+        "bones": [
+          {
+            "name": "root",
+            "parentName": null,
+            "semanticRole": "root",
+            "localTransform": {
+              "position": {
+                "x": -2.5,
+                "y": 4.5,
+                "z": 0
+              },
+              "rotation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            }
+          },
+          {
+            "name": "arm_upper",
+            "parentName": "root",
+            "semanticRole": "spine",
+            "localTransform": {
+              "position": {
+                "x": 0,
+                "y": -1,
+                "z": 0
+              },
+              "rotation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            },
+            "bindLength": 1,
+            "physicsRadius": 0.15
+          },
+          {
+            "name": "arm_lower",
+            "parentName": "arm_upper",
+            "semanticRole": "chest",
+            "localTransform": {
+              "position": {
+                "x": 0,
+                "y": -1,
+                "z": 0
+              },
+              "rotation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            },
+            "bindLength": 1,
+            "physicsRadius": 0.12
+          }
+        ]
+      },
+      "restPoseTransforms": {},
+      "secondaryMotionRegions": []
+    }
+  ],
+  "physics": {
+    "materials": [
+      {
+        "id": "mat_concrete",
+        "name": "Concrete Ground",
+        "friction": 0.7,
+        "restitution": 0.1,
+        "density": 2400
+      },
+      {
+        "id": "mat_steel_heavy",
+        "name": "Heavy Steel Sphere",
+        "friction": 0.4,
+        "restitution": 0.45,
+        "density": 7850
+      },
+      {
+        "id": "mat_wood_pendulum",
+        "name": "Wood Pendulum",
+        "friction": 0.5,
+        "restitution": 0.25,
+        "density": 700
+      }
+    ],
+    "colliders": [
+      {
+        "id": "col_ground",
+        "shapeType": "BOX",
+        "shapeParams": {
+          "boxExtents": {
+            "x": 25,
+            "y": 0.5,
+            "z": 25
+          }
+        },
+        "localTransform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        },
+        "materialId": "mat_concrete"
+      },
+      {
+        "id": "col_pillar",
+        "shapeType": "BOX",
+        "shapeParams": {
+          "boxExtents": {
+            "x": 0.5,
+            "y": 1.5,
+            "z": 0.5
+          }
+        },
+        "localTransform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        },
+        "materialId": "mat_concrete"
+      },
+      {
+        "id": "col_sphere",
+        "shapeType": "SPHERE",
+        "shapeParams": {
+          "sphereRadius": 0.6
+        },
+        "localTransform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        },
+        "materialId": "mat_steel_heavy"
+      },
+      {
+        "id": "col_anchor",
+        "shapeType": "BOX",
+        "shapeParams": {
+          "boxExtents": {
+            "x": 0.2,
+            "y": 0.2,
+            "z": 0.2
+          }
+        },
+        "localTransform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        },
+        "materialId": "mat_concrete"
+      },
+      {
+        "id": "col_pendulum",
+        "shapeType": "BOX",
+        "shapeParams": {
+          "boxExtents": {
+            "x": 0.4,
+            "y": 0.4,
+            "z": 0.4
+          }
+        },
+        "localTransform": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          }
+        },
+        "materialId": "mat_wood_pendulum"
+      }
+    ],
+    "bodies": [
+      {
+        "id": "body_ground",
+        "name": "Static Ground Plane",
+        "bodyType": "STATIC",
+        "mass": 0,
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "colliderIds": [
+          "col_ground"
+        ]
+      },
+      {
+        "id": "body_pillar",
+        "name": "Static Obstacle Pillar",
+        "bodyType": "STATIC",
+        "mass": 0,
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "colliderIds": [
+          "col_pillar"
+        ]
+      },
+      {
+        "id": "body_sphere",
+        "name": "Dynamic Falling Sphere",
+        "bodyType": "DYNAMIC",
+        "mass": 25,
+        "linearDamping": 0.05,
+        "angularDamping": 0.1,
+        "colliderIds": [
+          "col_sphere"
+        ],
+        "maxLinearVelocity": 3.8
+      },
+      {
+        "id": "body_anchor",
+        "name": "Suspension Anchor",
+        "bodyType": "STATIC",
+        "mass": 0,
+        "linearDamping": 0,
+        "angularDamping": 0,
+        "colliderIds": [
+          "col_anchor"
+        ]
+      },
+      {
+        "id": "body_pendulum",
+        "name": "Dynamic Pendulum Body",
+        "bodyType": "DYNAMIC",
+        "mass": 10,
+        "linearDamping": 0.02,
+        "angularDamping": 0.05,
+        "colliderIds": [
+          "col_pendulum"
+        ],
+        "maxLinearVelocity": 3.8
+      }
+    ],
+    "constraints": [
+      {
+        "id": "joint_pendulum_anchor",
+        "name": "Pendulum Revolute Joint",
+        "type": "REVOLUTE_HINGE",
+        "bodyAId": "body_anchor",
+        "bodyBId": "body_pendulum",
+        "pivotA": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "pivotB": {
+          "x": 0,
+          "y": 2,
+          "z": 0
+        },
+        "stiffness": 100000000,
+        "damping": 10
+      }
+    ]
+  },
+  "deformableRegions": [
+    {
+      "id": "deform_test_cloth",
+      "name": "Deformable Banner Test",
+      "assetId": "asset_primitives",
+      "profile": "SURFACE",
+      "constraintConfig": {
+        "enableDistanceConstraints": true,
+        "enableBendingConstraints": true,
+        "enableVolumeConstraints": false,
+        "distanceCompliance": 0.000001,
+        "bendingCompliance": 0.0001,
+        "volumeCompliance": 0
+      },
+      "deformationParameters": {
+        "density": 500,
+        "dampingCoefficient": 0.05,
+        "solverIterations": 8,
+        "enableSelfCollision": false
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "scenario_cross_runtime_001",
+      "name": "Baseline Cross-Runtime Benchmark",
+      "description": "Validates rigid body, contact dynamics, and hinge joint solve across Web and Unreal Engine",
+      "objects": [
+        {
+          "id": "obj_ground",
+          "name": "Ground",
+          "bodyId": "body_ground",
+          "initialTransform": {
+            "position": {
+              "x": 0,
+              "y": -0.5,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          },
+          "isVisible": true
+        },
+        {
+          "id": "obj_pillar",
+          "name": "Obstacle Pillar",
+          "bodyId": "body_pillar",
+          "initialTransform": {
+            "position": {
+              "x": 3,
+              "y": 1.5,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          },
+          "isVisible": true
+        },
+        {
+          "id": "obj_sphere",
+          "name": "Dynamic Sphere",
+          "bodyId": "body_sphere",
+          "initialTransform": {
+            "position": {
+              "x": 0,
+              "y": 6,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          },
+          "isVisible": true
+        },
+        {
+          "id": "obj_anchor",
+          "name": "Anchor",
+          "bodyId": "body_anchor",
+          "initialTransform": {
+            "position": {
+              "x": -2.5,
+              "y": 4.5,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          },
+          "isVisible": true
+        },
+        {
+          "id": "obj_pendulum",
+          "name": "Pendulum",
+          "bodyId": "body_pendulum",
+          "initialTransform": {
+            "position": {
+              "x": -2.5,
+              "y": 2.5,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            }
+          },
+          "isVisible": true
+        }
+      ],
+      "interactionConfig": {
+        "enableProjectiles": true,
+        "projectileMass": 5,
+        "projectileSpeed": 25,
+        "interactionTool": "IMPULSE"
+      },
+      "metrics": {
+        "targetFramerate": 60,
+        "maxStepTimeMs": 16.67,
+        "expectedBodyCount": 5,
+        "expectedConstraintCount": 1,
+        "warmupSteps": 30,
+        "benchmarkSteps": 300
+      }
+    }
+  ]
+}

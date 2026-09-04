@@ -1,6 +1,6 @@
 {
   "name": "Physics Sandbox Playground",
-  "description": "A 3D physics sandbox with throwing mechanics, GLB loading, and interactive physics dummies.",
+  "description": "Multi-runtime 3D physics sandbox supporting Rapier, Jolt, XPBD deformable simulation, and cross-runtime interoperability with Unreal Engine 5 and OpenUSD.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,0 +1,127 @@
+    // Procedural animation for models without animations built-in
+    if (names.length === 0 && !isRagdoll && model.behavior !== 'idle' && mode !== 'pose') {
+      const time = performance.now() * 0.001;
+      const isFlee = model.behavior === 'flee';
+      const isStruggle = model.behavior === 'struggle';
+      const isShivering = model.behavior === 'shivering';
+      const isPanic = model.behavior === 'panic';
+      
+      const speed = isFlee ? 15 : isStruggle ? 25 : 6;
+      const walkCycle = time * speed;
+      const leanForward = isFlee ? 0.3 : 0.1;
+      const sway = Math.sin(walkCycle * 0.5) * (isFlee ? 0.2 : 0.1);
+      
+      clonedScene.traverse((child: any) => {
+         if (boneMap.current[child.uuid] && baseRotations.current[child.uuid]) {
+            const initRot = baseRotations.current[child.uuid];
+            const boneInfo = boneMap.current[child.uuid];
+            if (!boneInfo) return;
+            
+            const { type, isLeft } = boneInfo;
+            const cycleOffset = isLeft ? 0 : Math.PI;
+            
+            if (isShivering) {
+               // Fast, tiny oscillations
+               const shiver1 = Math.sin(time * 50 + child.uuid.charCodeAt(0)) * 0.05;
+               const shiver2 = Math.cos(time * 55 + child.uuid.charCodeAt(1)) * 0.05;
+               
+               if (type === 'isSpine' || type === 'isChest' || type === 'isHead') {
+                   child.rotation.x = initRot.x + shiver1 + (type === 'isHead' ? 0.1 : 0.05); // slight hunch
+                   child.rotation.y = initRot.y + shiver2;
+               } else if (type === 'isUpperArm' || type === 'isForeArm' || type === 'isHand') {
+                   child.rotation.x = initRot.x + shiver1;
+                   if (type === 'isUpperArm') child.rotation.z = initRot.z + (isLeft ? -0.2 : 0.2); // hug self slightly
+               } else {
+                   child.rotation.x = initRot.x + shiver1 * 0.5;
+               }
+            } else if (isPanic) {
+               // Deep, rapid, erratic breathing and looking around
+               const panicBreath = Math.sin(time * 12) * 0.15 + Math.sin(time * 18) * 0.05;
+               const erraticLookX = Math.sin(time * 3) * 0.4 + Math.sin(time * 7) * 0.2;
+               const erraticLookY = Math.cos(time * 4) * 0.4;
+               
+               if (type === 'isSpine' || type === 'isChest') {
+                   child.rotation.x = initRot.x + panicBreath;
+                   child.scale.set(
+                      initialScales.current[child.uuid].x * (1 + panicBreath * 0.5),
+                      initialScales.current[child.uuid].y,
+                      initialScales.current[child.uuid].z * (1 + panicBreath * 0.5)
+                   );
+               } else if (type === 'isHead') {
+                   child.rotation.x = initRot.x + erraticLookX + 0.1;
+                   child.rotation.y = initRot.y + erraticLookY;
+               } else if (type === 'isUpperArm') {
+                   child.rotation.z = initRot.z + (isLeft ? -0.3 : 0.3) + Math.sin(time * 10) * 0.05; // tense arms
+               }
+            } else if (isStruggle) {
+               // Frantic, chaotic, asynchronous joint perturbations
+               const chaotic1 = Math.sin(time * 20 + child.uuid.charCodeAt(0)) * 0.3;
+               const chaotic2 = Math.cos(time * 25 + child.uuid.charCodeAt(1)) * 0.3;
+               const chaotic3 = Math.sin(time * 30 + child.uuid.charCodeAt(2)) * 0.3;
+               
+               if (type === 'isSpine' || type === 'isChest' || type === 'isHips') {
+                  child.rotation.x = initRot.x + chaotic1 * 0.5;
+                  child.rotation.y = initRot.y + chaotic2 * 0.5;
+                  child.rotation.z = initRot.z + chaotic3 * 0.5;
+               } else if (type === 'isUpperArm' || type === 'isForeArm' || type === 'isThigh' || type === 'isKnee' || type === 'isHand') {
+                  child.rotation.x = initRot.x + chaotic1;
+                  child.rotation.z = initRot.z + chaotic2;
+               }
+            } else {
+               const legCycle = Math.sin(walkCycle + cycleOffset);
+               const armCycle = Math.sin(walkCycle + cycleOffset + Math.PI); // Arms opposite to legs
+               
+               // Walking/Running advanced procedural
+               if (type === 'isSpine' || type === 'isHips') {
+                  // Hips rock, athletic forward lean
+                  child.rotation.x = initRot.x + leanForward;
+                  child.rotation.z = initRot.z + sway;
+                  child.rotation.y = initRot.y + Math.sin(walkCycle) * 0.1;
+               } else if (type === 'isChest' || type === 'isHead') {
+                  // Chest and head counter-rotate dynamically
+                  child.rotation.z = initRot.z - sway * 0.5;
+                  child.rotation.y = initRot.y - Math.sin(walkCycle) * 0.1;
+                  if (type === 'isChest') {
+                     // Breathing during run
+                     child.rotation.x = initRot.x + Math.sin(time * 8) * 0.05;
+                  }
+               } else if (type === 'isThigh') {
+                  // Thighs
+                  const amplitude = isFlee ? 0.9 : 0.6;
+                  child.rotation.x = initRot.x + legCycle * amplitude;
+               } else if (type === 'isKnee') {
+                  // Knee bend dynamically (only bends backward)
+                  const steepness = isFlee ? 1.4 : 0.8;
+                  const bend = Math.min(0, Math.sin(walkCycle + cycleOffset - Math.PI/4));
+                  child.rotation.x = initRot.x - Math.abs(bend) * steepness;
+               } else if (type === 'isUpperArm') {
+                  // Upper arm
+                  const amplitude = isFlee ? 0.8 : 0.5;
+                  child.rotation.x = initRot.x + armCycle * amplitude;
+               } else if (type === 'isForeArm') {
+                  // Elbow bends deeply on forward swing
+                  const highBend = isFlee ? 1.5 : 0.8;
+                  const bend = Math.max(0, armCycle) * highBend + (isFlee ? 0.5 : 0.2);
+                  child.rotation.x = initRot.x - bend;
+               } else if (type === 'isHand') {
+                  // Hands flex naturally
+                  child.rotation.x = initRot.x + Math.sin(walkCycle * 2) * 0.2;
+               }
+            }
+         }
+      });
+    } else if (model.behavior === 'idle' && !isRagdoll && names.length === 0 && mode !== 'pose') {
+       const time = performance.now() * 0.001;
+       clonedScene.traverse((child: any) => {
+          if (boneMap.current[child.uuid] && baseRotations.current[child.uuid]) {
+              const initRot = baseRotations.current[child.uuid];
+              const boneInfo = boneMap.current[child.uuid];
+              if (!boneInfo) return;
+              
+              const { type } = boneInfo;
+              
+              // Gentle breathing & stomach expand
+              if (type === 'isSpine' || type === 'isChest') {
+                 child.rotation.x = initRot.x + Math.sin(time * 2) * 0.02;
+              }
+              if (type === 'isStomach') {
