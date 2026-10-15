@@ -69,6 +69,17 @@ interface SavedPose {
   rotations: Record<string, [number, number, number]>; // boneName -> euler angles
 }
 
+export interface JigglePreset {
+  id: string;
+  name: string;
+  offsets: {
+    bustX: number; bustY: number; bustZ: number;
+    gluteX: number; gluteY: number; gluteZ: number;
+    bellyX: number; bellyY: number; bellyZ: number;
+  };
+  jiggle: { bustJiggle: number; gluteJiggle: number; bellyJiggle: number };
+}
+
 export interface ParticleData {
   id: string;
   position: [number, number, number];
@@ -141,7 +152,7 @@ interface SandboxState {
   spawnTool: () => void;
   updateSpawnedTool: (instanceId: string, updates: Partial<SpawnedTool>) => void;
   removeSpawnedTool: (instanceId: string) => void;
-  spawnModel: (modelId: string) => void;
+  spawnModel: (modelId: string, physicsMode?: 'kinematicPosition' | 'dynamic' | 'ragdoll') => void;
   updateSpawnedModelBehavior: (instanceId: string, behavior: 'idle' | 'wander' | 'flee' | 'struggle' | 'shivering' | 'panic') => void;
   updateSpawnedModelPhysicsMode: (instanceId: string, physicsMode: 'kinematicPosition' | 'dynamic' | 'ragdoll') => void;
   updateSpawnedModelPhysicsProfile: (instanceId: string, profile: SimulationMeshProfile) => void;
@@ -160,6 +171,18 @@ interface SandboxState {
   clearSpawnedModels: () => void;
   saveScene: () => void;
   loadSceneFromFile: (file: File) => Promise<void>;
+
+  toast: { id: number; message: string; kind: 'success' | 'error' | 'info' } | null;
+  showToast: (message: string, kind?: 'success' | 'error' | 'info') => void;
+  clearToast: () => void;
+
+  jigglePresets: JigglePreset[];
+  loadJigglePresets: () => Promise<void>;
+  saveJigglePreset: (name: string, offsets: JigglePreset['offsets'], jiggle: JigglePreset['jiggle']) => Promise<void>;
+  deleteJigglePreset: (id: string) => Promise<void>;
+  applyJigglePreset: (instanceId: string, presetId: string) => void;
+  exportJigglePresets: () => string;
+  importJigglePresets: (json: string) => Promise<{ ok: boolean; error?: string }>;
   
   dofEnabled: boolean;
   setDofEnabled: (enabled: boolean) => void;
@@ -449,18 +472,18 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
   removeSpawnedTool: (instanceId: string) => {
     set({ spawnedTools: getStore().spawnedTools.filter(t => t.instanceId !== instanceId) });
   },
-  spawnModel: (modelId: string) => {
+  spawnModel: (modelId: string, physicsMode: 'kinematicPosition' | 'dynamic' | 'ragdoll' = 'dynamic') => {
     const store = getStore();
     const model = store.savedModels.find(m => m.id === modelId);
     if (!model) return;
-    
+
     let url = store.objectUrlCache[modelId];
     if (!url) {
       const blob = new Blob([model.data], { type: 'model/gltf-binary' });
       url = URL.createObjectURL(blob);
       set((state) => ({ objectUrlCache: { ...state.objectUrlCache, [modelId]: url } }));
     }
-    
+
     // Spawn at 0, 5, 0 + slight random offset to prevent merging completely
     const offset = Math.random() * 2 - 1;
     const newSpawn: SpawnedModel = {
@@ -469,11 +492,132 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
       url,
       position: [offset, 5, offset],
       behavior: 'idle',
-      physicsMode: 'dynamic',
+      physicsMode,
       scale: 1
     };
-    
+
     set((state) => ({ spawnedModels: [...state.spawnedModels, newSpawn] }));
+  },
+  toast: null,
+  showToast: (message, kind = 'info') => {
+    const id = Date.now() + Math.random();
+    set({ toast: { id, message, kind } });
+    // Auto-dismiss after 4s (only clears if it's still the current toast)
+    setTimeout(() => {
+      const current = getStore().toast;
+      if (current && current.id === id) set({ toast: null });
+    }, 4000);
+  },
+  clearToast: () => set({ toast: null }),
+
+  jigglePresets: [],
+  loadJigglePresets: async () => {
+    try {
+      const stored = await idbGet<JigglePreset[]>('sandbox_jiggle_presets');
+      if (stored && Array.isArray(stored) && stored.length > 0) {
+        set({ jigglePresets: stored });
+        return;
+      }
+    } catch (e) {
+      console.warn('Failed to load jiggle presets', e);
+    }
+    // Seed sensible defaults on first run
+    const zeroOffsets = { bustX: 0, bustY: 0, bustZ: 0, gluteX: 0, gluteY: 0, gluteZ: 0, bellyX: 0, bellyY: 0, bellyZ: 0 };
+    const defaults: JigglePreset[] = [
+      {
+        id: 'preset-neutral',
+        name: 'Neutral',
+        offsets: { ...zeroOffsets },
+        jiggle: { bustJiggle: 1, gluteJiggle: 1, bellyJiggle: 1 },
+      },
+      {
+        id: 'preset-soft-heavy',
+        name: 'Soft / Heavy',
+        offsets: { ...zeroOffsets, bustY: 0.03, bustZ: 0.02, gluteZ: 0.04, bellyZ: 0.05 },
+        jiggle: { bustJiggle: 3.2, gluteJiggle: 3.2, bellyJiggle: 3.0 },
+      },
+      {
+        id: 'preset-stiff-athletic',
+        name: 'Stiff / Athletic',
+        offsets: { ...zeroOffsets },
+        jiggle: { bustJiggle: 0.2, gluteJiggle: 0.2, bellyJiggle: 0.2 },
+      },
+    ];
+    set({ jigglePresets: defaults });
+    try {
+      await idbSet('sandbox_jiggle_presets', defaults);
+    } catch (e) {
+      console.warn('Failed to persist default jiggle presets', e);
+    }
+  },
+  saveJigglePreset: async (name, offsets, jiggle) => {
+    const preset: JigglePreset = {
+      id: Math.random().toString(36).substring(7),
+      name,
+      offsets: { ...offsets },
+      jiggle: { ...jiggle },
+    };
+    const next = [...getStore().jigglePresets, preset];
+    set({ jigglePresets: next });
+    try {
+      await idbSet('sandbox_jiggle_presets', next);
+    } catch (e) {
+      console.warn('Failed to persist jiggle presets', e);
+    }
+  },
+  deleteJigglePreset: async (id) => {
+    const next = getStore().jigglePresets.filter((p) => p.id !== id);
+    set({ jigglePresets: next });
+    try {
+      await idbSet('sandbox_jiggle_presets', next);
+    } catch (e) {
+      console.warn('Failed to persist jiggle presets', e);
+    }
+  },
+  applyJigglePreset: (instanceId, presetId) => {
+    const preset = getStore().jigglePresets.find((p) => p.id === presetId);
+    if (!preset) return;
+    set((state) => ({
+      spawnedModels: state.spawnedModels.map((m) =>
+        m.instanceId === instanceId
+          ? {
+              ...m,
+              boneOffsets: { ...(m.boneOffsets || { bustX: 0, bustY: 0, bustZ: 0, gluteX: 0, gluteY: 0, gluteZ: 0, bellyX: 0, bellyY: 0, bellyZ: 0 }), ...preset.offsets },
+              boneScales: {
+                ...(m.boneScales || { bust: 1, glute: 1, belly: 1, bustJiggle: 1, gluteJiggle: 1, bellyJiggle: 1 }),
+                bustJiggle: preset.jiggle.bustJiggle,
+                gluteJiggle: preset.jiggle.gluteJiggle,
+                bellyJiggle: preset.jiggle.bellyJiggle,
+              },
+            }
+          : m
+      ),
+    }));
+  },
+  exportJigglePresets: () => JSON.stringify(getStore().jigglePresets, null, 2),
+  importJigglePresets: async (json) => {
+    try {
+      const parsed = JSON.parse(json);
+      if (!Array.isArray(parsed)) throw new Error('expected a JSON array of presets');
+      const valid: JigglePreset[] = [];
+      for (const p of parsed) {
+        if (!p || typeof p.name !== 'string' || typeof p.offsets !== 'object' || typeof p.jiggle !== 'object') {
+          throw new Error(`invalid preset entry: ${JSON.stringify(p).slice(0, 80)}`);
+        }
+        valid.push({
+          id: typeof p.id === 'string' ? p.id : Math.random().toString(36).substring(7),
+          name: p.name,
+          offsets: { bustX: 0, bustY: 0, bustZ: 0, gluteX: 0, gluteY: 0, gluteZ: 0, bellyX: 0, bellyY: 0, bellyZ: 0, ...p.offsets },
+          jiggle: { bustJiggle: 1, gluteJiggle: 1, bellyJiggle: 1, ...p.jiggle },
+        });
+      }
+      const merged = [...getStore().jigglePresets, ...valid];
+      set({ jigglePresets: merged });
+      await idbSet('sandbox_jiggle_presets', merged);
+      return { ok: true };
+    } catch (e: any) {
+      return { ok: false, error: e?.message || String(e) };
+    }
   },
   updateSpawnedModelBehavior: (instanceId: string, behavior: 'idle' | 'wander' | 'flee' | 'struggle') => {
     set((state) => ({

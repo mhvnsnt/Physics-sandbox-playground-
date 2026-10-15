@@ -22,6 +22,10 @@ import { SceneAuditRunner } from '../diagnostics/SceneAuditRunner';
 import { BVHVisualizer } from '../physics/collision/bvh/BVHVisualizer';
 import { SubsystemErrorBoundary } from './common/SubsystemErrorBoundary';
 import { ColliderValidator, ApertureConfig } from '../physics/validation/ColliderValidator';
+import FractureResults from '../labs/FractureResults';
+import YukaDummyRig from '../labs/YukaDummyRig';
+import NavMeshViz from '../labs/NavMeshViz';
+import DriveTestRig from '../labs/DriveTestRig';
 
 // --- (Rest of imports and top logic untouched) ---
 
@@ -1148,7 +1152,15 @@ export default function SandboxCanvas() {
             <Projectiles />
             <MaterialRenderer />
             <ParticleSystem />
+
+            {/* OSS lab rigs that need the Rapier context */}
+            <FractureResults />
+            <DriveTestRig />
           </Physics>
+
+          {/* OSS lab rigs (visual / self-driven) */}
+          <YukaDummyRig />
+          <NavMeshViz />
 
           <InteractionController />
           
