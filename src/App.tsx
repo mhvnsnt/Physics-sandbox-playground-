@@ -8,6 +8,8 @@ import { SceneAuditPanel } from "./diagnostics/SceneAuditPanel";
 import React from 'react';
 import SandboxCanvas from './components/SandboxCanvas';
 import ControlPanel from './components/ControlPanel';
+import ModelDropZone from './components/ModelDropZone';
+import ToastHost from './components/ToastHost';
 
 export default function App() {
   return (
@@ -16,6 +18,8 @@ export default function App() {
       <ControlPanel />
       <DeformationDebugPanel />
       <SceneAuditPanel />
+      <ModelDropZone />
+      <ToastHost />
       
       {/* Reticle for throwing */}
       <div className="absolute top-1/2 left-1/2 -mt-2 -ml-2 w-4 h-4 border-2 border-white/50 rounded-full pointer-events-none mix-blend-difference" />

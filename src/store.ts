@@ -141,7 +141,7 @@ interface SandboxState {
   spawnTool: () => void;
   updateSpawnedTool: (instanceId: string, updates: Partial<SpawnedTool>) => void;
   removeSpawnedTool: (instanceId: string) => void;
-  spawnModel: (modelId: string) => void;
+  spawnModel: (modelId: string, physicsMode?: 'kinematicPosition' | 'dynamic' | 'ragdoll') => void;
   updateSpawnedModelBehavior: (instanceId: string, behavior: 'idle' | 'wander' | 'flee' | 'struggle' | 'shivering' | 'panic') => void;
   updateSpawnedModelPhysicsMode: (instanceId: string, physicsMode: 'kinematicPosition' | 'dynamic' | 'ragdoll') => void;
   updateSpawnedModelPhysicsProfile: (instanceId: string, profile: SimulationMeshProfile) => void;
@@ -160,6 +160,10 @@ interface SandboxState {
   clearSpawnedModels: () => void;
   saveScene: () => void;
   loadSceneFromFile: (file: File) => Promise<void>;
+
+  toast: { id: number; message: string; kind: 'success' | 'error' | 'info' } | null;
+  showToast: (message: string, kind?: 'success' | 'error' | 'info') => void;
+  clearToast: () => void;
   
   dofEnabled: boolean;
   setDofEnabled: (enabled: boolean) => void;
@@ -449,18 +453,18 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
   removeSpawnedTool: (instanceId: string) => {
     set({ spawnedTools: getStore().spawnedTools.filter(t => t.instanceId !== instanceId) });
   },
-  spawnModel: (modelId: string) => {
+  spawnModel: (modelId: string, physicsMode: 'kinematicPosition' | 'dynamic' | 'ragdoll' = 'dynamic') => {
     const store = getStore();
     const model = store.savedModels.find(m => m.id === modelId);
     if (!model) return;
-    
+
     let url = store.objectUrlCache[modelId];
     if (!url) {
       const blob = new Blob([model.data], { type: 'model/gltf-binary' });
       url = URL.createObjectURL(blob);
       set((state) => ({ objectUrlCache: { ...state.objectUrlCache, [modelId]: url } }));
     }
-    
+
     // Spawn at 0, 5, 0 + slight random offset to prevent merging completely
     const offset = Math.random() * 2 - 1;
     const newSpawn: SpawnedModel = {
@@ -469,12 +473,23 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
       url,
       position: [offset, 5, offset],
       behavior: 'idle',
-      physicsMode: 'dynamic',
+      physicsMode,
       scale: 1
     };
-    
+
     set((state) => ({ spawnedModels: [...state.spawnedModels, newSpawn] }));
   },
+  toast: null,
+  showToast: (message, kind = 'info') => {
+    const id = Date.now() + Math.random();
+    set({ toast: { id, message, kind } });
+    // Auto-dismiss after 4s (only clears if it's still the current toast)
+    setTimeout(() => {
+      const current = getStore().toast;
+      if (current && current.id === id) set({ toast: null });
+    }, 4000);
+  },
+  clearToast: () => set({ toast: null }),
   updateSpawnedModelBehavior: (instanceId: string, behavior: 'idle' | 'wander' | 'flee' | 'struggle') => {
     set((state) => ({
       spawnedModels: state.spawnedModels.map(m => m.instanceId === instanceId ? { ...m, behavior } : m)
