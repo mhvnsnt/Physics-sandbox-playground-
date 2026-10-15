@@ -8,6 +8,7 @@ import { SimulationMeshCache } from '../physics/simulation-mesh/SimulationMeshCa
 import { SimulationProjectSerializer } from '../interop/schema/SimulationProjectSerializer';
 import { USDAdapter } from '../interop/usd/USDAdapter';
 import { SimulationProjectRunner, BenchmarkReport } from '../interop/runner/SimulationProjectRunner';
+import JigglePresetBar from './JigglePresetBar';
 
 function BoneHierarchy({ bones, selectedBoneUuid, onSelectBone }: { bones: { uuid: string, name: string, parentUuid?: string | null }[], selectedBoneUuid: string, onSelectBone: (uuid: string) => void }) {
    if (!bones) return null;
@@ -101,7 +102,7 @@ export default function ControlPanel() {
     projectileColor, setProjectileColor,
     gravity, setGravity,
     clearProjectiles,
-    savedModels, loadSavedModels, addSavedModel, clearSavedModels, addSavedModelFromBuffer,
+    savedModels, loadSavedModels, addSavedModel, clearSavedModels, addSavedModelFromBuffer, loadJigglePresets,
     spawnedModels, spawnModel, clearSpawnedModels, updateSpawnedModelBehavior,
     spawnedTools, spawnTool, removeSpawnedTool, updateSpawnedTool, updateSpawnedModelPhysicsMode, updateSpawnedModelScale, removeSpawnedModel,
     updateSpawnedModelPhysicsProfile, updateSpawnedModelCollisionRep,
@@ -154,7 +155,8 @@ export default function ControlPanel() {
 
   useEffect(() => {
     loadSavedModels();
-  }, [loadSavedModels]);
+    loadJigglePresets();
+  }, [loadSavedModels, loadJigglePresets]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -771,6 +773,7 @@ export default function ControlPanel() {
                                     </div>
                                   </div>
                                </div>
+                               <JigglePresetBar spawn={spawn} />
                                <div className="text-[10px] text-slate-400 font-medium mb-1 mt-2">Biological Alignment HUD</div>
                                <div className="grid grid-cols-3 gap-1">
                                   <div className="flex flex-col gap-1 border-r border-slate-700/50 pr-1">
