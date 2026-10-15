@@ -9,6 +9,10 @@ import { SimulationProjectSerializer } from '../interop/schema/SimulationProject
 import { USDAdapter } from '../interop/usd/USDAdapter';
 import { SimulationProjectRunner, BenchmarkReport } from '../interop/runner/SimulationProjectRunner';
 import JigglePresetBar from './JigglePresetBar';
+import FractureLabPanel from '../labs/FractureLabPanel';
+import YukaDummyPanel from '../labs/YukaDummyPanel';
+import NavLabPanel from '../labs/NavLabPanel';
+import DriveTestPanel from '../labs/DriveTestPanel';
 
 function BoneHierarchy({ bones, selectedBoneUuid, onSelectBone }: { bones: { uuid: string, name: string, parentUuid?: string | null }[], selectedBoneUuid: string, onSelectBone: (uuid: string) => void }) {
    if (!bones) return null;
@@ -1050,6 +1054,31 @@ export default function ControlPanel() {
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Open-source integration labs */}
+      <div className="space-y-2">
+        <SectionHeader id="labs" title="Labs (OSS Integrations)" />
+        {openSection === 'labs' && (
+          <div className="flex flex-col gap-2.5 bg-slate-800/40 p-3 rounded-lg border border-slate-700/50 text-xs">
+            <div className="text-[10px] text-slate-400 leading-relaxed">
+              Test benches wired from open-source libraries: CSG fracture cutting,
+              AI steering dummies, navmesh baking, and a drivable character rig.
+            </div>
+            <div className="border-t border-slate-700/50 pt-2">
+              <FractureLabPanel />
+            </div>
+            <div className="border-t border-slate-700/50 pt-2">
+              <YukaDummyPanel />
+            </div>
+            <div className="border-t border-slate-700/50 pt-2">
+              <NavLabPanel />
+            </div>
+            <div className="border-t border-slate-700/50 pt-2">
+              <DriveTestPanel />
             </div>
           </div>
         )}
