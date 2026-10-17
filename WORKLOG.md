@@ -14,3 +14,6 @@ Owner law: log every change — date, agent, branch, what, why, source, backups 
 - **chore: lockfile** (86e5c0f) — package-lock.json for the 4 new deps.
 - **docs** — docs/DEV-CONVERSATION-2026-10-15.md (verbatim owner dialogue log), ROADMAP.md (queued work with priorities).
 - No deletions, no force-push, no history rewrite. All on feature branch; PR opened, NOT merged (owner merges).
+
+## 2026-10-17 — Muse (subagent) — branch `docs/render-orientation`
+- **docs: render-orientation** — landed locked render-orientation method doc from western-heart main: docs/RENDER-ORIENTATION.md + docs/tpose-refs/_tools/tpose_render_cycles.py + docs/tpose-refs/_tools/tpose_render_cycles_faceY.py. Why: owner directive 2026-10-17 to land it in every game repo.
