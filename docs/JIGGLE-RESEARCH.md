@@ -96,3 +96,64 @@ No game publishes its curve. What the sources establish:
 - Operation Sports: WWE 2K26 per-area body morphing (Feb 2026)
 - VRM spec (vrm.dev), Godot docs, Blender Wiggle 2 docs
 - ResetEra: spring-bone implementation discussion (thigh vs breast difficulty)
+
+## Jiggle Physics 2.0 — SOTA upgrades (2026-10-19)
+
+Owner order: fix face targeting, upgrade spring tech vertically, widen coverage
+horizontally, research adult-3D media specifically.
+
+### Incident: face stretching (2026-10-19)
+The Star demo's breast jiggle painted weights onto 5,021 face verts (up to 0.41
+weight) because spherical jiggle areas with fixed radii bled past the neck plane
+on a 0.4-unit model, and the breast bones traveled 0.145 units (36% of body
+height). Owner correction: the FACE must never jiggle; the CHEST and ABS can and
+should — fix the targeting and the weights, not the ambition.
+
+### Pulled in (open source, MIT)
+- **KawaiiPhysics** (pafuhana1213/KawaiiPhysics, MIT) — the industry-standard
+  pseudo-physics bone system (SMT V, Scarlet Nexus, Blue Protocol, Stellar
+  Blade, Wuthering Waves, P3 Reload). Ported algorithms: bone-length
+  preservation, per-bone sphere/capsule colliders, XPBD bone-constraint
+  (paired-bone cohesion), angular limits. See
+  `third-party/kawaiiphysics/PORT-NOTES.md`.
+- **VRM SpringBone** (pixiv/three-vrm, MIT) — reference verlet implementation;
+  our core loop already mirrors it; 2.0 adds the collider pass it specifies.
+
+### Adult-3D media techniques researched
+- **Per-breast independent springs** (industry standard): one spring for
+  sternum-distance, one for deviation-from-rest, plus damping for settle time.
+  Both breasts move independently (two+ chest bones, not one).
+- **Soft weight painting is mandatory** (KK/Koikatsu JigglePhysics wiki): jiggle
+  weights need heavy blur / smooth cosine falloff — sharp weights give
+  "pin-like jiggles". Jiggle centers go at the tissue centroid (breast/belly/
+  butt centers), never at bone heads.
+- **Colliders per breast** (VRM Physics Enhancer): stops tissue clipping the
+  ribcage on heavy bounce.
+- **Face exclusion law**: jiggle weights forbidden above the neck plane and on
+  Head/Neck-bone verts — enforced in the bake script and validated by
+  `validateJiggleTargeting()` in `JiggleTargeting.ts`.
+- Breast anchoring: tissue anchors off the pectoral and loops to the shoulder,
+  so clavicle motion pulls it back — jiggle bones parent to Spine2/Chest, not
+  floating roots.
+
+### Vertical upgrades (deeper quality)
+- Collider pushout in the sim loop (sphere per breast, capsule per thigh).
+- XPBD distance constraints between paired bones (breast L/R, glute L/R).
+- Explicit per-bone angular limits (anti rubber-hose).
+- Scale-aware amplitude: author in meters, scale by model height.
+- Anatomical targeting: centers from mesh centroids, radii as torso fractions.
+
+### Horizontal upgrades (wider coverage)
+- 8 areas in `JiggleAreas.ts` (hips, glutes, thighs, pectorals, mammary, belly,
+  upperArms, calves); roster rollout: Star -> Silvertongue -> Mariposa ->
+  Awa Pop (same bake pipeline, per-model targeting).
+- Related systems: hair/clothing secondary motion via the same spring core
+  where it serves the adult-model quality bar.
+
+## Sources (2.0)
+- KawaiiPhysics GitHub + portal docs (pafuhana1213.github.io)
+- three-vrm VRMSpringBoneJoint.ts (MIT)
+- KK wiki: Setting_up_JigglePhysics (CanInBad/KK_wiki)
+- VRM Physics Enhancer (meringue-rouge)
+- 80.lv: Flesh Dynamics (paintable soft-tissue, volume preservation); Kawaii
+  Physics in Live2D/Stellar Blade coverage

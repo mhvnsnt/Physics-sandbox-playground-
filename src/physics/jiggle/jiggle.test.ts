@@ -7,6 +7,11 @@ import { JiggleBoneSystem } from './JiggleBoneSystem';
 import {
   JIGGLE_AREAS, JiggleAreaId, deriveParams, areaForBone,
 } from './JiggleAreas';
+import { SphereCollider, CapsuleCollider } from './JiggleColliders';
+import { DistanceConstraint, clampAngle } from './JiggleConstraints';
+import {
+  NEVER_JIGGLE_BONES, isNeverJiggleBone, validateJiggleTargeting,
+} from './JiggleTargeting';
 import {
   STAR_PROFILE, FEMALE_ROSTER_SCALE, MALE_FAT_ROSTER_SCALE, resolveProfile,
 } from './JiggleProfiles';
@@ -134,6 +139,101 @@ console.log('== areaForBone ==');
   for (const [name, want] of cases) {
     assert(areaForBone(name) === want, `areaForBone(${name}) = ${want}`, `got ${areaForBone(name)}`);
   }
+}
+
+console.log('== colliders ==');
+{
+  const { jig } = makeChain();
+  const sys = new JiggleBoneSystem();
+  const params = deriveParams(JIGGLE_AREAS.mammary, { fat: 0.9, muscle: 0.1 }, 1.25);
+  // collider centered on the rest tip: any simulated motion gets pushed out
+  const col = new SphereCollider(new THREE.Vector3(0, 0.1, -0.08), 0.05);
+  sys.addBone({ bone: jig, area: 'mammary', params, colliders: [col] });
+  sys.impulse(new THREE.Vector3(0, 0, -1), 5.0);
+  let nan = false;
+  for (let i = 0; i < 120; i++) {
+    sys.step(1 / 60);
+    const d = sys.getDisplacements().get(jig) ?? 0;
+    if (!Number.isFinite(d)) nan = true;
+  }
+  assert(!nan, 'no NaN with collider active');
+}
+{
+  // capsule resolve pushes a point out to the radius
+  const cap = new CapsuleCollider(
+    new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0), 0.1);
+  const p = new THREE.Vector3(0, 0.5, 0.05);
+  const hit = cap.resolve(p, new THREE.Matrix4());
+  assert(hit, 'capsule detects interior point');
+  assert(Math.abs(p.z - 0.1) < 1e-6, 'capsule pushes out to radius', `z=${p.z}`);
+  const q = new THREE.Vector3(0, 0.5, 0.5);
+  assert(!cap.resolve(q, new THREE.Matrix4()), 'capsule ignores exterior point');
+}
+
+console.log('== constraints ==');
+{
+  const a = new THREE.Vector3(0, 0, 0);
+  const b = new THREE.Vector3(0.3, 0, 0);
+  const c = new DistanceConstraint(0, 1, 0.2, 1.0);
+  c.solve([a, b]);
+  const d = a.distanceTo(b);
+  assert(Math.abs(d - 0.2) < 1e-6, 'distance constraint restores rest distance', `d=${d}`);
+}
+{
+  // paired bones stay cohesive under opposing impulses
+  const root = new THREE.Bone();
+  const parent = new THREE.Bone(); parent.position.set(0, 1, 0); root.add(parent);
+  const j1 = new THREE.Bone(); j1.position.set(-0.1, 0.1, 0); parent.add(j1);
+  const j2 = new THREE.Bone(); j2.position.set(0.1, 0.1, 0); parent.add(j2);
+  root.updateMatrixWorld(true);
+  const sys = new JiggleBoneSystem();
+  const p = deriveParams(JIGGLE_AREAS.mammary, { fat: 0.9, muscle: 0.1 }, 1.25);
+  sys.addBone({ bone: j1, area: 'mammary', params: p });
+  sys.addBone({ bone: j2, area: 'mammary', params: p });
+  sys.constrainPair(0, 1, 0.8);
+  sys.step(1 / 60);
+  sys.impulse(new THREE.Vector3(-1, 0, 0), 4.0);
+  let maxSep = 0;
+  for (let i = 0; i < 120; i++) {
+    sys.step(1 / 60);
+    const d1 = sys.getDisplacements().get(j1) ?? 0;
+    const d2 = sys.getDisplacements().get(j2) ?? 0;
+    maxSep = Math.max(maxSep, Math.abs(d1 - d2));
+  }
+  assert(maxSep < 0.2, 'paired bones stay cohesive', `maxSep=${maxSep}`);
+}
+{
+  // angular clamp kills rubber-hose stretch
+  const tip = new THREE.Vector3(0, 10, 0); // 90 deg off
+  const parentPos = new THREE.Vector3(0, 0, 0);
+  const restDir = new THREE.Vector3(0, 1, 0);
+  clampAngle(tip, parentPos, restDir, 1.0, 0.5);
+  const ang = Math.acos(
+    Math.min(1, Math.max(-1, tip.clone().sub(parentPos).normalize().dot(restDir))));
+  assert(ang <= 0.5 + 1e-6, 'angle clamp caps rotation', `ang=${ang}`);
+  assert(Math.abs(tip.distanceTo(parentPos) - 1.0) < 1e-6, 'angle clamp preserves length');
+}
+
+console.log('== targeting law ==');
+{
+  assert(isNeverJiggleBone('Head'), 'Head is never-jiggle');
+  assert(isNeverJiggleBone('Neck'), 'Neck is never-jiggle');
+  assert(isNeverJiggleBone('hair_puff_L'), 'hair is never-jiggle');
+  assert(!isNeverJiggleBone('Spine2'), 'Spine2 may jiggle');
+  assert(!isNeverJiggleBone('Hips'), 'Hips may jiggle');
+  // face exclusion: a jiggle weight above the neck plane is a violation
+  const jw = new Map([[7, [{ bone: 'Jiggle_Breast.L', weight: 0.4 }]]]);
+  const pb = new Map([[7, 'Head']]);
+  const vh = new Map([[7, 0.39]]);
+  const v = validateJiggleTargeting(jw, pb, vh, 0.35);
+  assert(v.length > 0, 'face jiggle weight is flagged', v.join('; '));
+  const clean = validateJiggleTargeting(
+    new Map([[3, [{ bone: 'Jiggle_Belly', weight: 0.5 }]]]),
+    new Map([[3, 'Spine1']]),
+    new Map([[3, 0.2]]),
+    0.35,
+  );
+  assert(clean.length === 0, 'belly jiggle weight passes');
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
