@@ -78,6 +78,12 @@ export interface JigglePreset {
     bellyX: number; bellyY: number; bellyZ: number;
   };
   jiggle: { bustJiggle: number; gluteJiggle: number; bellyJiggle: number };
+  /** Optional per-area fat/muscle mass for the spring-bone jiggle system
+   *  (src/physics/jiggle/). Keys: hips, glutes, thighs, pectorals, mammary,
+   *  belly, upperArms, calves. Absent = legacy preset (offsets+jiggle only). */
+  areas?: Record<string, { fat: number; muscle: number }>;
+  /** Optional global bounce intensity (DOA Yawaraka-style). Default 1. */
+  intensity?: number;
 }
 
 export interface ParticleData {
@@ -609,6 +615,8 @@ export const useSandboxStore = create<SandboxState>((set, getStore) => ({
           name: p.name,
           offsets: { bustX: 0, bustY: 0, bustZ: 0, gluteX: 0, gluteY: 0, gluteZ: 0, bellyX: 0, bellyY: 0, bellyZ: 0, ...p.offsets },
           jiggle: { bustJiggle: 1, gluteJiggle: 1, bellyJiggle: 1, ...p.jiggle },
+          ...(p.areas && typeof p.areas === 'object' ? { areas: p.areas } : {}),
+          ...(typeof p.intensity === 'number' ? { intensity: p.intensity } : {}),
         });
       }
       const merged = [...getStore().jigglePresets, ...valid];

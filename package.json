@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "npm run lint && node test-jolt.js && node test-jolt-init.js && node test-jolt-joint.js && node test-gltf.js && node test-csg.js && node test-yuka.js && node test-recast.js && npx tsx src/tests/runGate.ts"
+    "test": "npm run lint && node test-jolt.js && node test-jolt-init.js && node test-jolt-joint.js && node test-gltf.js && node test-csg.js && node test-yuka.js && node test-recast.js && npx tsx src/tests/runGate.ts && npx tsx src/physics/jiggle/jiggle.test.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.5.0",
