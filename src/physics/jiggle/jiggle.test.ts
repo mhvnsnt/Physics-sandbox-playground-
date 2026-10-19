@@ -204,7 +204,7 @@ console.log('== constraints ==');
 }
 {
   // angular clamp kills rubber-hose stretch
-  const tip = new THREE.Vector3(0, 10, 0); // 90 deg off
+  const tip = new THREE.Vector3(10, 0, 0); // 90 deg off rest
   const parentPos = new THREE.Vector3(0, 0, 0);
   const restDir = new THREE.Vector3(0, 1, 0);
   clampAngle(tip, parentPos, restDir, 1.0, 0.5);
