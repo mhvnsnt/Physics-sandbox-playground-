@@ -157,3 +157,27 @@ should — fix the targeting and the weights, not the ambition.
 - VRM Physics Enhancer (meringue-rouge)
 - 80.lv: Flesh Dynamics (paintable soft-tissue, volume preservation); Kawaii
   Physics in Live2D/Stellar Blade coverage
+
+## Appendix B — Jiggle Physics 2.0 bake lessons (2026-10-19, Star demo)
+
+Measured on the actual Star rig (star-rigged-fixed.blend, 55k verts):
+
+1. **Face exclusion is a hard plane, not a small radius.** The v1 defect: breast
+   jiggle spheres (r=0.16) painted weights onto 5,021 face verts (max 0.41).
+   Fix: `FACE_EXCLUDE_Z` plane at the neck bone head; zero verts above the plane
+   may carry jiggle weight (asserted in the bake script). Verified own-eyes:
+   face pixel-identical across all 64 frames.
+2. **Bones at true tissue centroids** (measured from mesh predicates, not bone
+   offsets): breast L (0.052, 0.050, 0.223), belly (0.043, 0.008, 0.144).
+   v1's Spine2.head + (0.10, ±0.09, 0.02) was 7cm too high.
+3. **Broad + soft beats tight + strong.** Tight radii (0.085) with high center
+   weights (1.0) produced rigid rubbery artifacts — the tissue followed the
+   bone like a solid lump. Broad radii (0.10–0.12) with max weight 0.35–0.40
+   gives soft natural deformation. The bone is a soft handle, not a rigid driver.
+4. **Colliders must not fight the rest pose.** A chest collider whose radius
+   contained the breast bone's rest position pushed the tissue every frame.
+   Radius 0.045 (rest tip at 0.063) engages only on deep inward motion.
+5. **This blend's data.bones are stale** (all heads read (0,0,0)). The bake sim
+   captures rest matrices from POSE bones at a rest frame — never touches
+   `*.bone.head` / `*.bone.matrix_local`. (Root-caused 2026-10-19 after a bake
+   produced 13,266 verts displaced >0.05 at frame 1.)
