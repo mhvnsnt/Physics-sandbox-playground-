@@ -1,0 +1,199 @@
+/**
+ * JiggleBoneSystem — spring-bone secondary-motion simulation.
+ *
+ * Model (VRM Spring Bone style, verlet integration in world space):
+ * each jiggle bone tracks a simulated tip position with inertia. The tip's
+ * rest position rides the parent bone's animation; the simulated tip lags
+ * behind with spring overshoot — the classic Tekken/VRM spring-bone behavior.
+ * Body motion is what excites the system: fast parent movement -> visible lag
+ * and settle. Gravity adds natural sag along the parent's down axis.
+ *
+ * Per substep:
+ *   vel       = (pos - prev) * (1 - dragForce)
+ *   posNext   = pos + vel + gravity * gravityPower * h^2
+ *   posNext   = lerp(posNext, restWorld, 1 - exp(-stiffness * h))
+ *   posNext   = parentPos + normalize(posNext - parentPos) * boneLength
+ *   offset    = parentWorldInverse * pos - restLocal   (written to the bone)
+ *
+ * Units: meters, seconds. Verlet + drag is unconditionally stable for the
+ * parameter ranges in JiggleAreas; a NaN guard still protects the skeleton.
+ */
+import * as THREE from 'three';
+import { ResolvedJiggleParams, JiggleAreaId } from './JiggleAreas';
+
+export interface JiggleBoneBinding {
+  /** Jiggle bone whose local position we write each frame. */
+  bone: THREE.Bone;
+  /** Area driving this bone's parameters. */
+  area: JiggleAreaId;
+  params: ResolvedJiggleParams;
+}
+
+interface JiggleBoneState {
+  binding: JiggleBoneBinding;
+  restLocal: THREE.Vector3;
+  boneLength: number;
+  pos: THREE.Vector3; // simulated tip, world space
+  prev: THREE.Vector3; // previous tip, world space
+  initialized: boolean;
+}
+
+const _rest = new THREE.Vector3();
+const _parentPos = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+const _tmpDir = new THREE.Vector3();
+const _inv = new THREE.Matrix4();
+const _grav = new THREE.Vector3(0, -9.81, 0);
+
+export class JiggleBoneSystem {
+  private states: JiggleBoneState[] = [];
+  /** Physics substeps per frame. */
+  substeps = 2;
+
+  addBone(binding: JiggleBoneBinding): void {
+    const bone = binding.bone;
+    bone.updateWorldMatrix(true, false);
+    const restLocal = bone.position.clone();
+    const boneLength = Math.max(1e-4, restLocal.length());
+    _rest.copy(restLocal).applyMatrix4(bone.parent ? bone.parent.matrixWorld : new THREE.Matrix4());
+    this.states.push({
+      binding,
+      restLocal,
+      boneLength,
+      pos: _rest.clone(),
+      prev: _rest.clone(),
+      initialized: false,
+    });
+  }
+
+  removeBone(bone: THREE.Bone): void {
+    this.states = this.states.filter((s) => s.binding.bone !== bone);
+  }
+
+  clear(): void {
+    this.states = [];
+  }
+
+  get boneCount(): number {
+    return this.states.length;
+  }
+
+  /**
+   * Step the simulation. Call AFTER the skeleton's animation pose is applied
+   * for this frame, BEFORE render.
+   */
+  step(dt: number): void {
+    const sub = Math.max(1, this.substeps);
+    const h = Math.min(dt, 1 / 20) / sub; // clamp huge steps (tab-switch)
+    for (let s = 0; s < sub; s++) {
+      for (const st of this.states) this.stepBone(st, h);
+    }
+    for (const st of this.states) this.writeBone(st);
+  }
+
+  private stepBone(st: JiggleBoneState, h: number): void {
+    const { binding } = st;
+    const p = binding.params;
+    const parent = binding.bone.parent;
+    if (!parent) return;
+    parent.updateWorldMatrix(true, false);
+
+    // rest tip in world space (rides the animation)
+    _rest.copy(st.restLocal).applyMatrix4(parent.matrixWorld);
+    _parentPos.setFromMatrixPosition(parent.matrixWorld);
+
+    if (!st.initialized) {
+      st.pos.copy(_rest);
+      st.prev.copy(_rest);
+      st.initialized = true;
+    }
+
+    // verlet inertia, damped by dragForce
+    const drag = THREE.MathUtils.clamp(p.damping, 0, 0.99);
+    const vx = (st.pos.x - st.prev.x) * (1 - drag);
+    const vy = (st.pos.y - st.prev.y) * (1 - drag);
+    const vz = (st.pos.z - st.prev.z) * (1 - drag);
+    st.prev.copy(st.pos);
+    const h2 = h * h;
+    st.pos.x += vx + _grav.x * p.gravity * h2;
+    st.pos.y += vy + _grav.y * p.gravity * h2;
+    st.pos.z += vz + _grav.z * p.gravity * h2;
+
+    // stiffness: pull toward the animated rest position (frame-rate independent)
+    const t = 1 - Math.exp(-p.stiffness * h);
+    st.pos.lerp(_rest, THREE.MathUtils.clamp(t, 0, 1));
+
+    // preserve bone length (rigid spring-bone link)
+    _dir.subVectors(st.pos, _parentPos);
+    const d = _dir.length();
+    if (d > 1e-9) {
+      st.pos.copy(_parentPos).addScaledVector(_dir, st.boneLength / d);
+    } else {
+      st.pos.copy(_rest);
+    }
+
+    // amplitude clamp: limit the ANGULAR swing so the tip's chord distance from
+    // rest never exceeds the authored envelope (compatible with the rigid link).
+    _dir.subVectors(st.pos, _parentPos);
+    const curLen = _dir.length();
+    if (curLen > 1e-9) {
+      _dir.multiplyScalar(1 / curLen);
+      _tmpDir.subVectors(_rest, _parentPos).normalize(); // rest direction
+      const cosAng = THREE.MathUtils.clamp(_dir.dot(_tmpDir), -1, 1);
+      const ang = Math.acos(cosAng);
+      const L = st.boneLength;
+      const chord = 2 * L * Math.sin(ang / 2);
+      if (chord > p.amplitude && ang > 1e-6) {
+        const targetAng = 2 * Math.asin(Math.min(1, p.amplitude / (2 * L)));
+        const t = THREE.MathUtils.clamp(1 - targetAng / ang, 0, 1);
+        // slerp current dir toward rest dir by t
+        const sinAng = Math.sin(ang);
+        const w0 = Math.sin((1 - t) * ang) / sinAng;
+        const w1 = Math.sin(t * ang) / sinAng;
+        _dir.multiplyScalar(w0).addScaledVector(_tmpDir, w1).normalize();
+        st.pos.copy(_parentPos).addScaledVector(_dir, L);
+        // bleed the outward velocity so it doesn't stick at the envelope wall
+        _tmpDir.subVectors(st.pos, st.prev);
+        const vn = _dir.dot(_tmpDir);
+        if (vn > 0) st.prev.addScaledVector(_dir, vn * 0.5);
+      }
+    }
+
+    if (!Number.isFinite(st.pos.x + st.pos.y + st.pos.z)) {
+      st.pos.copy(_rest);
+      st.prev.copy(_rest);
+    }
+  }
+
+  private writeBone(st: JiggleBoneState): void {
+    const parent = st.binding.bone.parent;
+    if (!parent) return;
+    _inv.copy(parent.matrixWorld).invert();
+    _dir.copy(st.pos).applyMatrix4(_inv);
+    st.binding.bone.position.copy(_dir);
+  }
+
+  /** Excite the system (e.g. landing impacts) — world-space velocity kick. */
+  impulse(direction: THREE.Vector3, strength: number): void {
+    for (const st of this.states) {
+      st.prev.addScaledVector(direction, -strength / st.binding.params.mass);
+    }
+  }
+
+  /** Reset all bones to rest (e.g. on teleport / pose snap). */
+  reset(): void {
+    for (const st of this.states) st.initialized = false;
+  }
+
+  /** Current per-bone displacements (meters), for debugging / UI readouts. */
+  getDisplacements(): Map<THREE.Bone, number> {
+    const out = new Map<THREE.Bone, number>();
+    for (const st of this.states) {
+      _rest.copy(st.restLocal).applyMatrix4(
+        st.binding.bone.parent ? st.binding.bone.parent.matrixWorld : new THREE.Matrix4(),
+      );
+      out.set(st.binding.bone, st.pos.distanceTo(_rest));
+    }
+    return out;
+  }
+}
