@@ -17,9 +17,17 @@
  *
  * Units: meters, seconds. Verlet + drag is unconditionally stable for the
  * parameter ranges in JiggleAreas; a NaN guard still protects the skeleton.
+ *
+ * JIGGLE PHYSICS 2.0 (2026-10-19): adds KawaiiPhysics-ported systems —
+ * per-bone sphere/capsule colliders (JiggleColliders), XPBD distance
+ * constraints between paired bones (JiggleConstraints.DistanceConstraint),
+ * and explicit per-bone angular limits (JiggleConstraints.clampAngle).
+ * See third-party/kawaiiphysics/PORT-NOTES.md.
  */
 import * as THREE from 'three';
 import { ResolvedJiggleParams, JiggleAreaId } from './JiggleAreas';
+import { JiggleColliderBase } from './JiggleColliders';
+import { DistanceConstraint, clampAngle } from './JiggleConstraints';
 
 export interface JiggleBoneBinding {
   /** Jiggle bone whose local position we write each frame. */
@@ -27,11 +35,16 @@ export interface JiggleBoneBinding {
   /** Area driving this bone's parameters. */
   area: JiggleAreaId;
   params: ResolvedJiggleParams;
+  /** Collision volumes (authored in the parent bone's local space). */
+  colliders?: JiggleColliderBase[];
+  /** Hard cap on rotation away from rest, radians (default 0.6). */
+  maxAngleRad?: number;
 }
 
 interface JiggleBoneState {
   binding: JiggleBoneBinding;
   restLocal: THREE.Vector3;
+  restDir: THREE.Vector3; // rest direction, parent-local, normalized
   boneLength: number;
   pos: THREE.Vector3; // simulated tip, world space
   prev: THREE.Vector3; // previous tip, world space
@@ -56,9 +69,13 @@ export class JiggleBoneSystem {
     const restLocal = bone.position.clone();
     const boneLength = Math.max(1e-4, restLocal.length());
     _rest.copy(restLocal).applyMatrix4(bone.parent ? bone.parent.matrixWorld : new THREE.Matrix4());
+    const restDir = restLocal.clone();
+    if (restDir.lengthSq() > 1e-12) restDir.normalize();
+    else restDir.set(0, 0, -1);
     this.states.push({
       binding,
       restLocal,
+      restDir,
       boneLength,
       pos: _rest.clone(),
       prev: _rest.clone(),
@@ -82,13 +99,62 @@ export class JiggleBoneSystem {
    * Step the simulation. Call AFTER the skeleton's animation pose is applied
    * for this frame, BEFORE render.
    */
+  /** XPBD distance constraints between paired bones (e.g. breast L/R). */
+  constraints: DistanceConstraint[] = [];
+
+  /** Pair two added bones with a cohesion constraint (call after addBone x2). */
+  constrainPair(ia: number, ib: number, stiffness = 0.5): void {
+    const a = this.states[ia];
+    const b = this.states[ib];
+    if (!a || !b) return;
+    const pa = a.binding.bone.parent;
+    const pb = b.binding.bone.parent;
+    let restDist = 0.2;
+    if (pa && pb) {
+      pa.updateWorldMatrix(true, false);
+      pb.updateWorldMatrix(true, false);
+      _rest.copy(a.restLocal).applyMatrix4(pa.matrixWorld);
+      _parentPos.copy(b.restLocal).applyMatrix4(pb.matrixWorld);
+      restDist = _rest.distanceTo(_parentPos);
+    }
+    this.constraints.push(new DistanceConstraint(ia, ib, restDist, stiffness));
+  }
+
   step(dt: number): void {
     const sub = Math.max(1, this.substeps);
     const h = Math.min(dt, 1 / 20) / sub; // clamp huge steps (tab-switch)
     for (let s = 0; s < sub; s++) {
       for (const st of this.states) this.stepBone(st, h);
+      this.resolveCollisions();
+      this.solveConstraints();
     }
     for (const st of this.states) this.writeBone(st);
+  }
+
+  /** Push simulated tips out of collision volumes. */
+  private resolveCollisions(): void {
+    for (const st of this.states) {
+      const cols = st.binding.colliders;
+      if (!cols || cols.length === 0) continue;
+      const parent = st.binding.bone.parent;
+      if (!parent) continue;
+      parent.updateWorldMatrix(true, false);
+      for (const c of cols) {
+        if (c.resolve(st.pos, parent.matrixWorld)) {
+          // kill inward velocity so tissue rests on the surface
+          _dir.subVectors(st.pos, st.prev);
+          st.prev.copy(st.pos).addScaledVector(_dir, -0.2);
+        }
+      }
+    }
+  }
+
+  /** XPBD iterations over the distance constraints. */
+  private solveConstraints(): void {
+    const positions = this.states.map((st) => st.pos);
+    for (let i = 0; i < 3; i++) {
+      for (const c of this.constraints) c.solve(positions);
+    }
   }
 
   private stepBone(st: JiggleBoneState, h: number): void {
@@ -158,6 +224,15 @@ export class JiggleBoneSystem {
         if (vn > 0) st.prev.addScaledVector(_dir, vn * 0.5);
       }
     }
+
+    // 2.0: explicit angular limit — the hard stop against rubber-hose stretch.
+    // restDir is parent-local; transform it by the parent's world rotation.
+    {
+      const pw = st.binding.bone.parent ? st.binding.bone.parent.matrixWorld : new THREE.Matrix4();
+      _parentPos.setFromMatrixPosition(pw);
+      _tmpDir.copy(st.restDir).transformDirection(pw);
+    }
+    clampAngle(st.pos, _parentPos, _tmpDir, st.boneLength, st.binding.maxAngleRad ?? 0.6);
 
     if (!Number.isFinite(st.pos.x + st.pos.y + st.pos.z)) {
       st.pos.copy(_rest);
