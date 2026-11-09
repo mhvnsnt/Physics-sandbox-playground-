@@ -23,6 +23,13 @@
  * constraints between paired bones (JiggleConstraints.DistanceConstraint),
  * and explicit per-bone angular limits (JiggleConstraints.clampAngle).
  * See third-party/kawaiiphysics/PORT-NOTES.md.
+ *
+ * 2026-11-08 (glute-motion study application): per-bone PHASE LAG. When a
+ * bone's params carry phaseLagSec > 0 (coupled follower areas — thighs
+ * behind glutes, see AREA_COUPLINGS in JiggleProfiles), the spring chases a
+ * delayed copy of the animated rest position from a per-bone history ring,
+ * so the follower tissue physically trails its leader instead of moving in
+ * lockstep. Bones with phaseLagSec = 0 are bit-identical to before.
  */
 import * as THREE from 'three';
 import { ResolvedJiggleParams, JiggleAreaId } from './JiggleAreas';
@@ -49,9 +56,19 @@ interface JiggleBoneState {
   pos: THREE.Vector3; // simulated tip, world space
   prev: THREE.Vector3; // previous tip, world space
   initialized: boolean;
+  /** Ring of recent rest positions (world), for the phase-lag drive. */
+  restHistory: THREE.Vector3[];
+  restHistoryHead: number; // next write index
+  restHistoryCount: number; // valid entries, <= REST_HISTORY_LEN
 }
 
+/** Depth of the per-bone rest-position history ring (substeps). At the
+ *  default 2 substeps x 60 fps this covers ~0.27 s — well past the largest
+ *  coupling lag in AREA_COUPLINGS (0.05 s). */
+const REST_HISTORY_LEN = 32;
+
 const _rest = new THREE.Vector3();
+const _driveRest = new THREE.Vector3();
 const _parentPos = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 const _tmpDir = new THREE.Vector3();
@@ -80,6 +97,9 @@ export class JiggleBoneSystem {
       pos: _rest.clone(),
       prev: _rest.clone(),
       initialized: false,
+      restHistory: Array.from({ length: REST_HISTORY_LEN }, () => new THREE.Vector3()),
+      restHistoryHead: 0,
+      restHistoryCount: 0,
     });
   }
 
@@ -171,7 +191,26 @@ export class JiggleBoneSystem {
     if (!st.initialized) {
       st.pos.copy(_rest);
       st.prev.copy(_rest);
+      // prefill the lag history with the current rest: no startup transient
+      for (const v of st.restHistory) v.copy(_rest);
+      st.restHistoryHead = 0;
+      st.restHistoryCount = 0;
       st.initialized = true;
+    }
+
+    // phase lag (coupled follower areas): chase a delayed copy of the rest
+    // position so this tissue trails its leader area by phaseLagSec.
+    let driveRest = _rest;
+    if (p.phaseLagSec > 0) {
+      const hist = st.restHistory;
+      hist[st.restHistoryHead].copy(_rest);
+      st.restHistoryHead = (st.restHistoryHead + 1) % REST_HISTORY_LEN;
+      st.restHistoryCount = Math.min(st.restHistoryCount + 1, REST_HISTORY_LEN);
+      const delaySteps = Math.min(
+        st.restHistoryCount - 1, Math.round(p.phaseLagSec / h));
+      const idx = (st.restHistoryHead - 1 - delaySteps + REST_HISTORY_LEN) % REST_HISTORY_LEN;
+      _driveRest.copy(hist[idx]);
+      driveRest = _driveRest;
     }
 
     // verlet inertia, damped by dragForce
@@ -185,9 +224,10 @@ export class JiggleBoneSystem {
     st.pos.y += vy + _grav.y * p.gravity * h2;
     st.pos.z += vz + _grav.z * p.gravity * h2;
 
-    // stiffness: pull toward the animated rest position (frame-rate independent)
+    // stiffness: pull toward the (possibly phase-lagged) rest position
+    // (frame-rate independent)
     const t = 1 - Math.exp(-p.stiffness * h);
-    st.pos.lerp(_rest, THREE.MathUtils.clamp(t, 0, 1));
+    st.pos.lerp(driveRest, THREE.MathUtils.clamp(t, 0, 1));
 
     // preserve bone length (rigid spring-bone link)
     _dir.subVectors(st.pos, _parentPos);
