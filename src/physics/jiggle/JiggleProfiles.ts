@@ -80,6 +80,39 @@ export const MALE_FAT_ROSTER_SCALE: JiggleCharacterProfile = {
   },
 };
 
+/**
+ * Inter-area coupling rules, applied by resolveProfile AFTER per-area
+ * derivation. A follower area's motion is slaved to its leader: its
+ * amplitude clamp is held inside a ratio band of the leader's clamp, and
+ * its drive is phase-lagged behind the leader's.
+ *
+ * thighs -> glutes is MEASURED-anchored (glute-motion study rec. 4,
+ * docs/GLUTE-MOTION-STUDY-2026-11-08.md): thighs couple at 60-70% of glute
+ * amplitude with a phase lag of +30-50 ms behind glutes. The study's lag
+ * figure is spring-model-derived (tissue lag was not directly measurable
+ * in the source clip) — labelled DERIVED there and here. The hips area is
+ * the gait driver, not a follower, and is deliberately not coupled.
+ */
+export interface AreaCoupling {
+  follower: JiggleAreaId;
+  leader: JiggleAreaId;
+  /** Follower amplitude clamp must stay within [ratioMin, ratioMax] x leader's. */
+  ratioMin: number;
+  ratioMax: number;
+  /** When adjustment is needed, the follower is set to ratioTarget x leader. */
+  ratioTarget: number;
+  /** Drive delay of the follower behind the leader, seconds. */
+  lagSec: number;
+}
+
+export const AREA_COUPLINGS: AreaCoupling[] = [
+  {
+    follower: 'thighs', leader: 'glutes',
+    ratioMin: 0.60, ratioMax: 0.70, ratioTarget: 0.65,
+    lagSec: 0.040, // mid of the study's 30-50 ms band
+  },
+];
+
 /** Resolve a full profile to per-area spring params (ready for JiggleBoneSystem). */
 export function resolveProfile(
   profile: JiggleCharacterProfile,
@@ -89,6 +122,15 @@ export function resolveProfile(
     const def: JiggleAreaDef = JIGGLE_AREAS[id];
     out[id] = deriveParams(def, profile.areas[id], profile.intensity);
   });
+  for (const c of AREA_COUPLINGS) {
+    const follower = out[c.follower];
+    const leaderAmp = out[c.leader].amplitude;
+    const ratio = follower.amplitude / leaderAmp;
+    if (ratio < c.ratioMin || ratio > c.ratioMax) {
+      follower.amplitude = c.ratioTarget * leaderAmp;
+    }
+    follower.phaseLagSec = c.lagSec;
+  }
   return out;
 }
 

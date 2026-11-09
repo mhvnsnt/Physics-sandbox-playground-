@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { JiggleBoneSystem } from './JiggleBoneSystem';
 import {
-  JIGGLE_AREAS, JiggleAreaId, deriveParams, areaForBone,
+  JIGGLE_AREAS, JiggleAreaId, deriveParams, areaForBone, GLUTE_STUDY_BAND,
 } from './JiggleAreas';
 import { SphereCollider, CapsuleCollider } from './JiggleColliders';
 import { DistanceConstraint, clampAngle } from './JiggleConstraints';
@@ -14,6 +14,7 @@ import {
 } from './JiggleTargeting';
 import {
   STAR_PROFILE, FEMALE_ROSTER_SCALE, MALE_FAT_ROSTER_SCALE, resolveProfile,
+  AREA_COUPLINGS,
 } from './JiggleProfiles';
 
 let passed = 0;
@@ -234,6 +235,180 @@ console.log('== targeting law ==');
     0.35,
   );
   assert(clean.length === 0, 'belly jiggle weight passes');
+}
+
+console.log('== glute-motion study: measured band (2026-11-08) ==');
+{
+  // MEASURED targets — docs/GLUTE-MOTION-STUDY-2026-11-08.md. The study's
+  // STAR glutes were computed from the reel data; the roster default's gap
+  // (amplitude 0.085 m) was the study's headline fix.
+  const star = resolveProfile(STAR_PROFILE);
+  const fem = resolveProfile(FEMALE_ROSTER_SCALE);
+  const band = GLUTE_STUDY_BAND;
+  assert(star.glutes.stiffness >= band.stiffness[0] && star.glutes.stiffness <= band.stiffness[1],
+    'study band: Star glute stiffness in [1.3, 1.8]', `${star.glutes.stiffness}`);
+  assert(star.glutes.damping >= band.damping[0] && star.glutes.damping <= band.damping[1],
+    'study band: Star glute damping in [0.30, 0.38]', `${star.glutes.damping}`);
+  assert(star.glutes.amplitude >= band.amplitudeMin,
+    'study band: Star glute amplitude >= 0.11 m', `${star.glutes.amplitude}`);
+  assert(star.glutes.gravity >= band.gravity[0] && star.glutes.gravity <= band.gravity[1],
+    'study band: Star glute gravity in [1.3, 1.5]', `${star.glutes.gravity}`);
+  assert(fem.glutes.amplitude >= 0.095 && fem.glutes.amplitude <= 0.10,
+    'study fix: female-default glute amplitude raised to 0.095-0.10 m', `${fem.glutes.amplitude}`);
+  assert(Math.abs(fem.glutes.stiffness - 2.1) < 0.15,
+    'study fix: female-default glute stiffness kept ~2.1', `${fem.glutes.stiffness}`);
+  assert(Math.abs(fem.glutes.damping - 0.38) < 0.03,
+    'study fix: female-default glute damping kept ~0.38', `${fem.glutes.damping}`);
+  const pureFat = deriveParams(JIGGLE_AREAS.glutes, { fat: 1, muscle: 0 });
+  assert(pureFat.damping >= band.dampingFloor,
+    'study floor: glute damping never below 0.28 (rings liquid)', `${pureFat.damping}`);
+}
+
+console.log('== mass & gravity laws (generalized to all areas) ==');
+{
+  // One law set for every area (2026-11-08 generalization of the study's
+  // method): mass grows with fat AND muscle; sag scales with total mass.
+  const def = JIGGLE_AREAS.belly;
+  const base = deriveParams(def, { fat: 0.3, muscle: 0.3 });
+  const fattier = deriveParams(def, { fat: 0.8, muscle: 0.3 });
+  const musclier = deriveParams(def, { fat: 0.3, muscle: 0.9 });
+  assert(fattier.mass > base.mass, 'mass grows with fat');
+  assert(musclier.mass > base.mass, 'mass grows with muscle (dense tissue weighs)');
+  assert(fattier.gravity > base.gravity, 'gravity sag grows with fat mass');
+  assert(musclier.gravity > base.gravity, 'gravity sag grows with muscle mass');
+  const thighs = deriveParams(JIGGLE_AREAS.thighs, { fat: 0.5, muscle: 0 });
+  const arms = deriveParams(JIGGLE_AREAS.upperArms, { fat: 0.5, muscle: 0 });
+  assert(thighs.mass > arms.mass, 'heavier area outweighs lighter area at equal inputs',
+    `${thighs.mass} vs ${arms.mass}`);
+  // reference point: at fat 0.5 / muscle 0 the mass multiplier is exactly 1
+  assert(Math.abs(thighs.mass - JIGGLE_AREAS.thighs.baseMassKg) < 1e-9,
+    'mass equals baseMassKg at the base definition point');
+}
+
+console.log('== area coupling: thighs follow glutes ==');
+{
+  const coupling = AREA_COUPLINGS.find((c) => c.follower === 'thighs' && c.leader === 'glutes');
+  assert(!!coupling, 'thigh->glute coupling rule exists');
+  for (const profile of [STAR_PROFILE, FEMALE_ROSTER_SCALE, MALE_FAT_ROSTER_SCALE]) {
+    const r = resolveProfile(profile);
+    const ratio = r.thighs.amplitude / r.glutes.amplitude;
+    assert(ratio >= 0.60 && ratio <= 0.70,
+      `${profile.characterId}: thigh amplitude coupled at 60-70% of glutes`, `${ratio}`);
+    assert(r.thighs.phaseLagSec >= 0.03 && r.thighs.phaseLagSec <= 0.05,
+      `${profile.characterId}: thigh phase lag in the 30-50 ms band`, `${r.thighs.phaseLagSec}`);
+    assert(r.glutes.phaseLagSec === 0, `${profile.characterId}: glutes (leader) carry no lag`);
+  }
+}
+
+console.log('== phase lag behavior ==');
+{
+  // Mechanism test: under a rotational step drive, a lagged bone's tip
+  // stays FARTHER from the new rest than an identical unlagged bone's
+  // (its spring is still chasing the pre-step rest), by the factor
+  // exp(stiffness x lag) the delay implies — and it still settles.
+  // (A stiff area is used so the chase time constant is short enough to
+  // read the delay cleanly; the coupling VALUE, 40 ms, is asserted in the
+  // coupling section above.)
+  const mkSys = (lagSec: number) => {
+    const { parent, jig } = makeChain();
+    const sys = new JiggleBoneSystem();
+    const params = deriveParams(JIGGLE_AREAS.calves, { fat: 0.2, muscle: 0.2 });
+    params.phaseLagSec = lagSec;
+    sys.addBone({ bone: jig, area: 'calves', params });
+    sys.step(1 / 60);
+    return { parent, jig, sys };
+  };
+  const plain = mkSys(0);
+  const lagged = mkSys(0.04);
+  for (const s of [plain, lagged]) {
+    // 0.15 rad: the tip's chord travel (~0.019 m) stays INSIDE the calves
+    // amplitude envelope (0.0237 m), so the response is pure spring chase —
+    // above the envelope the hard clamp (correctly) converges both systems
+    // identically and would mask the lag.
+    s.parent.rotation.z = 0.15;
+    s.parent.updateMatrixWorld(true);
+  }
+  let dPlain = 0; let dLagged = 0;
+  // read EARLY (frame 6): the lag signature lives in the chase transient —
+  // by ~frame 20 both systems have merged into the same gravity-sag
+  // equilibrium and the ratio returns to 1.
+  for (let i = 0; i < 6; i++) {
+    plain.sys.step(1 / 60); lagged.sys.step(1 / 60);
+    dPlain = plain.sys.getDisplacements().get(plain.jig) ?? 0;
+    dLagged = lagged.sys.getDisplacements().get(lagged.jig) ?? 0;
+  }
+  assert(dLagged > dPlain * 1.10, 'lagged bone trails the rotational step drive',
+    `lagged=${dLagged} plain=${dPlain}`);
+  const tail: number[] = [];
+  for (let i = 0; i < 300; i++) {
+    lagged.sys.step(1 / 60);
+    if (i >= 270) tail.push(lagged.sys.getDisplacements().get(lagged.jig) ?? 0);
+  }
+  const mean = tail.reduce((a, b) => a + b, 0) / tail.length;
+  const variance = tail.reduce((a, b) => a + (b - mean) * (b - mean), 0) / tail.length;
+  assert(variance < 1e-8, 'lagged bone still settles to equilibrium', `var=${variance}`);
+}
+
+console.log('== pelvis-roll differential (study rec. 6) ==');
+{
+  // MEASURED criterion: under a +-5 deg pelvis-roll drive at the study's
+  // 0.94 Hz sway rhythm, each glute tip keeps >= 1.4 cm p2p vertical travel
+  // and the L/R differential keeps >= 2.8 cm p2p (the study's measured
+  // difference signal was 15.3 px ~ 2.88 cm p2p) — and the XPBD pair
+  // cohesion pass must not cancel it (>= 90% survival vs cohesion off).
+  const rollRun = (cohesion: number | null) => {
+    const root = new THREE.Bone(); root.name = 'Root';
+    const parent = new THREE.Bone(); parent.name = 'Hips';
+    parent.position.set(0, 1, 0); root.add(parent);
+    const mk = (x: number, name: string) => {
+      const b = new THREE.Bone(); b.name = name;
+      b.position.set(x, 0.02, -0.09); parent.add(b); return b;
+    };
+    const L = mk(-0.11, 'Glute_L');
+    const R = mk(0.11, 'Glute_R');
+    root.updateMatrixWorld(true);
+    const sys = new JiggleBoneSystem();
+    const params = deriveParams(
+      JIGGLE_AREAS.glutes, STAR_PROFILE.areas.glutes, STAR_PROFILE.intensity);
+    sys.addBone({ bone: L, area: 'glutes', params });
+    sys.addBone({ bone: R, area: 'glutes', params });
+    if (cohesion !== null) sys.constrainPair(0, 1, cohesion);
+    sys.step(1 / 60);
+    const restL = L.position.clone();
+    const restR = R.position.clone();
+    const w = new THREE.Vector3();
+    const r = new THREE.Vector3();
+    let minL = 1e9; let maxL = -1e9; let minD = 1e9; let maxD = -1e9;
+    const F = 0.94; const AMP = 5 * Math.PI / 180; const DT = 1 / 60;
+    for (let i = 0; i < 8 / DT; i++) {
+      const t = i * DT;
+      parent.rotation.z = AMP * Math.sin(2 * Math.PI * F * t);
+      parent.updateMatrixWorld(true);
+      sys.step(DT);
+      root.updateMatrixWorld(true);
+      if (t > 5) { // steady state only
+        L.getWorldPosition(w);
+        r.copy(restL).applyMatrix4(parent.matrixWorld);
+        const oL = w.y - r.y;
+        R.getWorldPosition(w);
+        r.copy(restR).applyMatrix4(parent.matrixWorld);
+        const oR = w.y - r.y;
+        minL = Math.min(minL, oL); maxL = Math.max(maxL, oL);
+        const d = oL - oR;
+        minD = Math.min(minD, d); maxD = Math.max(maxD, d);
+      }
+    }
+    return { sideP2p: maxL - minL, diffP2p: maxD - minD };
+  };
+  const withCohesion = rollRun(0.8);
+  const without = rollRun(null);
+  assert(withCohesion.sideP2p >= 0.014,
+    'roll drive: per-side glute travel >= 1.4 cm p2p', `${withCohesion.sideP2p}`);
+  assert(withCohesion.diffP2p >= 0.028,
+    'roll drive: L/R differential >= 2.8 cm p2p', `${withCohesion.diffP2p}`);
+  assert(withCohesion.diffP2p >= 0.9 * without.diffP2p,
+    'roll drive: XPBD cohesion does not cancel the differential',
+    `${withCohesion.diffP2p} vs ${without.diffP2p}`);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
