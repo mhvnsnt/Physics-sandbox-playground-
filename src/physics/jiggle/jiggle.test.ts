@@ -14,8 +14,11 @@ import {
 } from './JiggleTargeting';
 import {
   STAR_PROFILE, FEMALE_ROSTER_SCALE, MALE_FAT_ROSTER_SCALE, resolveProfile,
-  AREA_COUPLINGS,
+  AREA_COUPLINGS, resolveMassModelProfile,
 } from './JiggleProfiles';
+import {
+  MASS_MODEL_RECORDS, massModelRecord, anchoredBaseMassKg, anchoredAreaDef,
+} from './massModels';
 
 let passed = 0;
 let failed = 0;
@@ -409,6 +412,78 @@ console.log('== pelvis-roll differential (study rec. 6) ==');
   assert(withCohesion.diffP2p >= 0.9 * without.diffP2p,
     'roll drive: XPBD cohesion does not cancel the differential',
     `${withCohesion.diffP2p} vs ${without.diffP2p}`);
+}
+
+console.log('== mass-model anchoring (PP PR #158 consumer wiring) ==');
+{
+  // The vendored collection loads and the roster characters this repo
+  // shares with PP are present (Star is this repo's own profile).
+  assert(MASS_MODEL_RECORDS.length === 46, 'mass model: 46 records vendored',
+    `${MASS_MODEL_RECORDS.length}`);
+  const star = massModelRecord('star');
+  const adri = massModelRecord('adri');
+  const megami = massModelRecord('megami');
+  assert(!!star && !!adri && !!megami, 'mass model: star/adri/megami records found');
+
+  // Spec formula: baseMassKg = soft_fraction x segments_kg (thighs 0.30).
+  const starThighs = anchoredBaseMassKg(star!, 'thighs');
+  const expectThighs = 0.30 * (star!.segments_kg.thigh_L.mass_kg + star!.segments_kg.thigh_R.mass_kg);
+  assert(starThighs.source === 'mass-model-segments',
+    'anchoring: thighs sourced from segments', starThighs.source);
+  assert(Math.abs(starThighs.massKg - expectThighs) < 1e-9,
+    'anchoring: Star thighs = 0.30 x (thigh_L + thigh_R)', `${starThighs.massKg} vs ${expectThighs}`);
+  // Anchoring is REAL: Star's record total (73.63 kg fallback) is not the
+  // 62 kg reference, so her anchored thighs differ from the reference 5.5.
+  assert(Math.abs(starThighs.massKg - JIGGLE_AREAS.thighs.baseMassKg) > 0.5,
+    'anchoring: Star anchored thighs move off the 62 kg reference',
+    `${starThighs.massKg} vs ${JIGGLE_AREAS.thighs.baseMassKg}`);
+  // Continuity: her segments are de Leva x 73.63, so the anchored value is
+  // the reference scaled by 73.63/62 (within the reference's rounding).
+  assert(Math.abs(starThighs.massKg - JIGGLE_AREAS.thighs.baseMassKg * (73.63 / 62)) < 0.02,
+    'anchoring: Star thighs ~= reference x 73.63/62 (de Leva continuity)',
+    `${starThighs.massKg}`);
+  // Her record's class is UNMEASURED fallback — the detail must say so.
+  assert(starThighs.detail.includes('UNMEASURED'),
+    'anchoring: Star provenance carries her UNMEASURED class', starThighs.detail);
+
+  // Mammary anchors to MEASURED carriers where the record has them.
+  const adriMammary = anchoredBaseMassKg(adri!, 'mammary');
+  assert(adriMammary.source === 'mass-model-carriers',
+    'anchoring: Adri mammary sourced from carriers', adriMammary.source);
+  assert(Math.abs(adriMammary.massKg - (2.6 + 2.35)) < 1e-9,
+    'anchoring: Adri mammary = breast_L + breast_R carriers', `${adriMammary.massKg}`);
+  // ...and reports the reference fallback, flagged, where carriers are null.
+  const megMammary = anchoredBaseMassKg(megami!, 'mammary');
+  assert(megMammary.source === 'reference-fallback'
+    && Math.abs(megMammary.massKg - JIGGLE_AREAS.mammary.baseMassKg) < 1e-12,
+    'anchoring: Megami mammary (carriers null) = flagged reference fallback',
+    `${megMammary.source} ${megMammary.massKg}`);
+
+  // Anchored defs carry the anchored mass and nothing else changes.
+  const def = anchoredAreaDef(adri!, 'thighs');
+  assert(Math.abs(def.baseMassKg - 0.30 * (adri!.segments_kg.thigh_L.mass_kg + adri!.segments_kg.thigh_R.mass_kg)) < 1e-9
+    && def.baseStiffness === JIGGLE_AREAS.thighs.baseStiffness,
+    'anchoring: anchoredAreaDef swaps baseMassKg only');
+
+  // End-to-end: an anchored resolution runs through the unchanged CURVE
+  // laws + couplings (thigh/glute coupling + lag still applied).
+  const resolved = resolveMassModelProfile(star!);
+  assert(resolved.thighs.phaseLagSec >= 0.03 && resolved.thighs.phaseLagSec <= 0.05,
+    'anchoring: Star anchored resolution keeps thigh coupling lag',
+    `${resolved.thighs.phaseLagSec}`);
+  const ratio = resolved.thighs.amplitude / resolved.glutes.amplitude;
+  assert(ratio >= 0.60 && ratio <= 0.70,
+    'anchoring: Star anchored thigh/glute amplitude coupling holds', `${ratio}`);
+  assert(Number.isFinite(resolved.glutes.mass) && resolved.glutes.mass > 0,
+    'anchoring: Star anchored glute mass resolves', `${resolved.glutes.mass}`);
+
+  // The shipped STAR operating point is untouched by the anchored path:
+  // the glute-study band assertions above ran on resolveProfile output.
+  const shipped = resolveProfile(STAR_PROFILE);
+  assert(shipped.glutes.gravity >= GLUTE_STUDY_BAND.gravity[0]
+    && shipped.glutes.gravity <= GLUTE_STUDY_BAND.gravity[1],
+    'anchoring: STAR_PROFILE glute gravity still in the measured band',
+    `${shipped.glutes.gravity}`);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

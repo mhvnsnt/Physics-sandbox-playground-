@@ -11,7 +11,8 @@
  *
  * intensity: DOA Yawaraka-style global bounce-intensity slider (0..2).
  */
-import { JiggleAreaId, JiggleAreaDef, JIGGLE_AREAS, deriveParams, ResolvedJiggleParams, AreaMass } from './JiggleAreas';
+import { JiggleAreaId, JiggleAreaDef, JIGGLE_AREAS, JIGGLE_AREA_IDS, deriveParams, ResolvedJiggleParams, AreaMass } from './JiggleAreas';
+import { MassModelRecord, anchoredAreaDefs, massModelFat } from './massModels';
 
 export type JiggleFamily = 'female' | 'male-fat';
 
@@ -117,9 +118,17 @@ export const AREA_COUPLINGS: AreaCoupling[] = [
 export function resolveProfile(
   profile: JiggleCharacterProfile,
 ): Record<JiggleAreaId, ResolvedJiggleParams> {
+  return resolveWithDefs(profile, JIGGLE_AREAS);
+}
+
+/** resolveProfile against a caller-supplied def table (mass-model anchoring). */
+function resolveWithDefs(
+  profile: JiggleCharacterProfile,
+  defs: Record<JiggleAreaId, JiggleAreaDef>,
+): Record<JiggleAreaId, ResolvedJiggleParams> {
   const out = {} as Record<JiggleAreaId, ResolvedJiggleParams>;
   (Object.keys(JIGGLE_AREAS) as JiggleAreaId[]).forEach((id) => {
-    const def: JiggleAreaDef = JIGGLE_AREAS[id];
+    const def: JiggleAreaDef = defs[id];
     out[id] = deriveParams(def, profile.areas[id], profile.intensity);
   });
   for (const c of AREA_COUPLINGS) {
@@ -132,6 +141,45 @@ export function resolveProfile(
     follower.phaseLagSec = c.lagSec;
   }
   return out;
+}
+
+/**
+ * Build a jiggle profile from a character's mass-model record
+ * (massModels.ts): every area's fat input is her record's
+ * body_fat_fraction (the MASS-MODEL.md consumer note: "fat from
+ * body_fat_fraction instead of a hand-set slider default"). Muscle
+ * has no per-character measure on file, so it is an explicit input
+ * (default 0) — never an invented per-character value.
+ */
+export function massModelProfile(
+  record: MassModelRecord,
+  muscle = 0,
+): JiggleCharacterProfile {
+  const fat = massModelFat(record);
+  const areas = {} as Record<JiggleAreaId, AreaMass>;
+  for (const id of JIGGLE_AREA_IDS) areas[id] = { fat, muscle };
+  return {
+    characterId: `mass-model:${record.slug}`,
+    displayName: `${record.name} (mass model)`,
+    family: 'female',
+    intensity: 1,
+    areas,
+  };
+}
+
+/**
+ * Resolve a mass-model character end-to-end: her profile (fat from
+ * her record) against her ANCHORED defs (baseMassKg = soft fraction
+ * x her segment masses; mammary from her measured carriers where the
+ * record has them). The CURVE laws and AREA_COUPLINGS apply unchanged.
+ * This is a separate path from the shipped profiles — STAR_PROFILE's
+ * tuned operating point is not touched by it.
+ */
+export function resolveMassModelProfile(
+  record: MassModelRecord,
+  muscle = 0,
+): Record<JiggleAreaId, ResolvedJiggleParams> {
+  return resolveWithDefs(massModelProfile(record, muscle), anchoredAreaDefs(record));
 }
 
 /** All shipped profiles. */

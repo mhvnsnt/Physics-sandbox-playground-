@@ -2,6 +2,11 @@
 
 Owner law: log every change — date, agent, branch, what, why, source, backups made (with sha256).
 
+## 2026-11-09 — Muse (mass-model wiring subagent) — branch `mass-model-anchoring-20261109`
+- **feat: mass-model anchoring for the jiggle system** (consumer wiring for the PP per-character mass model, physics-playground-pwa PR #158; spec MASS-MODEL.md §consumer note). `src/physics/jiggle/massModels.ts` (new): anchored baseMassKg = soft_fraction(area) × the character's mass-model segment masses (thighs 0.30, upper arms 0.348, calves 0.2515, trunk shares for hips/glutes/pectorals/belly); mammary anchors to measured breast carriers where the record has them (Adri 2.6+2.35 kg) and reports a flagged reference fallback where carriers are null — no invented values. `JiggleProfiles.resolveMassModelProfile` resolves a record end-to-end (fat from her body_fat_fraction; muscle an explicit input, default 0 — no per-character muscle measure exists) through the unchanged CURVE laws + AREA_COUPLINGS. Shipped profiles and the GLUTE_STUDY_BAND operating point are untouched (STAR_PROFILE still resolves on the reference table; her mass-model record is the UNMEASURED fallback and the anchored path carries that class in its provenance).
+- **data: vendored `src/physics/jiggle/mass-models.json`** — byte-identical copy of the PP source of truth (md5 `2c7ac07fa87ce370c5308ce5c067308d`), committed separately (50d2af8). Regeneration: re-run `derive_mass_models.py` in physics-playground-pwa and re-vendor; never hand-edit. `tsconfig.json`: `resolveJsonModule: true` added for the vendored import.
+- **tests:** jiggle.test.ts +15 assertions (86 passed, 0 failed — incl. the PR #12 glute band block, unchanged); `tsc --noEmit` clean; full `npm test` green. No deletions, no force-push. Backups: none needed (additive change; branch pushed incrementally).
+
 ## 2026-10-15 — Muse (coordinator subagent) — branch `feat/dev-sandbox-upgrade-20261015`
 - **chore: sync package-lock.json with package.json** — `npm ci` was broken (lock out of sync with package.json deps); `npm install` regenerated the lock entries (13+/3-). No dependency version changes beyond lockfile alignment. Why: reproducible installs for CI/dev. Source: local `npm install` in `~/workspace/physics-sandbox-audit`.
 

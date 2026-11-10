@@ -33,6 +33,13 @@
  * Every coefficient below is a NAMED constant so the per-character mass-model
  * pass can re-derive them from measurement-sheet data without hunting through
  * formulas.
+ *
+ * 2026-11-09 — MASS-MODEL ANCHORING LANDED (massModels.ts, consumer wiring
+ * for the PP mass model, PR #158): per-character baseMassKg now derives as
+ * soft_fraction(area) x the character's mass-model segment masses, with the
+ * profile fat input from her body_fat_fraction — see
+ * JiggleProfiles.resolveMassModelProfile. The reference table below and the
+ * shipped profiles are unchanged; anchoring is a parallel per-character path.
  */
 
 export type JiggleAreaId =
@@ -59,8 +66,9 @@ export interface JiggleAreaDef {
    * Jiggle-participating soft-tissue mass (kg) of this area on the reference
    * body (de Leva 1996 female, 62 kg), both sides where the area is paired.
    * DERIVED: de Leva segment mass x the soft fraction noted per area in
-   * JIGGLE_AREAS. The mass-model pass replaces these with per-character
-   * values computed from measurement sheets.
+   * JIGGLE_AREAS. Per-character values: massModels.anchoredAreaDef replaces
+   * this reference number with soft_fraction x the character's mass-model
+   * segment masses (PP PR #158 records, vendored at mass-models.json).
    */
   baseMassKg: number;
   /**
