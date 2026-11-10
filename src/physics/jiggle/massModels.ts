@@ -25,10 +25,20 @@
  * derive_mass_models.py in physics-playground-pwa, then re-vendor the
  * file unchanged and note the sync in WORKLOG. Never hand-edit the JSON.
  *
+ * VENDOR STATE: synced 2026-11-10 to PP PR #163 ("Measurement coverage
+ * repair", merged 2026-11-10, merge commit e6ce93a0; collection
+ * generated 2026-11-10), md5 ab600ed9bd58033f6e98de9d96afeb0b.
+ * Supersedes the PR #158 vendoring (2026-11-09, md5 2c7ac07f…). PP
+ * PR #163 re-measured 16 characters: UNMEASURED population fallbacks
+ * dropped 27 -> 11 (DERIVED records 19 -> 35).
+ *
  * HONESTY: a record's class travels with its numbers — e.g. Star's
- * record is the UNMEASURED population fallback (no measurement sheet
- * exists for her yet), so her anchored masses are fallback-derived,
- * labelled as such by anchoredBaseMassKg's detail string. Mammary is
+ * record was the UNMEASURED population fallback at the PR #158
+ * vendoring; PP PR #163 re-measured her sheet, so her record is now
+ * DERIVED from that measurement (81.9 kg total) and her anchored
+ * masses are labelled as such by anchoredBaseMassKg's detail string.
+ * The 11 records still UNMEASURED keep the fallback label the same
+ * way. Mammary is
  * the one area not derived from a segment: where the record carries
  * measured breast carriers (Adri only, today) their sum is the anchor;
  * where carriers are null the reference value stands and the source is
