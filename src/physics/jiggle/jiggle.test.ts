@@ -432,19 +432,50 @@ console.log('== mass-model anchoring (PP PR #158 consumer wiring) ==');
     'anchoring: thighs sourced from segments', starThighs.source);
   assert(Math.abs(starThighs.massKg - expectThighs) < 1e-9,
     'anchoring: Star thighs = 0.30 x (thigh_L + thigh_R)', `${starThighs.massKg} vs ${expectThighs}`);
-  // Anchoring is REAL: Star's record total (73.63 kg fallback) is not the
-  // 62 kg reference, so her anchored thighs differ from the reference 5.5.
+  // Anchoring is REAL: Star's record total (81.9 kg, PP PR #163) is not
+  // the 62 kg reference, so her anchored thighs differ from the
+  // reference 5.5.
   assert(Math.abs(starThighs.massKg - JIGGLE_AREAS.thighs.baseMassKg) > 0.5,
     'anchoring: Star anchored thighs move off the 62 kg reference',
     `${starThighs.massKg} vs ${JIGGLE_AREAS.thighs.baseMassKg}`);
-  // Continuity: her segments are de Leva x 73.63, so the anchored value is
-  // the reference scaled by 73.63/62 (within the reference's rounding).
-  assert(Math.abs(starThighs.massKg - JIGGLE_AREAS.thighs.baseMassKg * (73.63 / 62)) < 0.02,
-    'anchoring: Star thighs ~= reference x 73.63/62 (de Leva continuity)',
+  // Continuity: her segments are de Leva x her record total (81.9 kg
+  // since the PP PR #163 re-measurement; at the PR #158 vendoring they
+  // were de Leva x the 73.63 kg UNMEASURED fallback), so the anchored
+  // value is the reference scaled by 81.9/62 (within the reference's
+  // rounding).
+  assert(Math.abs(starThighs.massKg - JIGGLE_AREAS.thighs.baseMassKg * (81.9 / 62)) < 0.02,
+    'anchoring: Star thighs ~= reference x 81.9/62 (de Leva continuity)',
     `${starThighs.massKg}`);
-  // Her record's class is UNMEASURED fallback — the detail must say so.
-  assert(starThighs.detail.includes('UNMEASURED'),
-    'anchoring: Star provenance carries her UNMEASURED class', starThighs.detail);
+  // Her record's class is DERIVED (re-measured sheet, PP PR #163) —
+  // the detail must say so and must not claim the old UNMEASURED
+  // fallback.
+  assert(starThighs.detail.includes('DERIVED') && !starThighs.detail.includes('UNMEASURED'),
+    'anchoring: Star provenance carries her DERIVED class', starThighs.detail);
+  assert(star!.total_mass_kg.class === 'DERIVED' && Math.abs(star!.total_mass_kg.value - 81.9) < 1e-9,
+    'mass model: Star record is the PP PR #163 DERIVED 81.9 kg record',
+    `${star!.total_mass_kg.value} ${star!.total_mass_kg.class}`);
+
+  // PP PR #163 upgraded 16 records from the UNMEASURED fallback to
+  // DERIVED: collection-wide, DERIVED records are now 35 of 46 and
+  // UNMEASURED fallbacks 11 (PR #158 vendoring: 19 / 27).
+  const classCount = (cls: string) =>
+    MASS_MODEL_RECORDS.filter((r) => r.total_mass_kg.class === cls).length;
+  assert(classCount('DERIVED') === 35 && classCount('UNMEASURED') === 11,
+    'mass model: PP PR #163 class counts (35 DERIVED / 11 UNMEASURED)',
+    `${classCount('DERIVED')} / ${classCount('UNMEASURED')}`);
+  // Spot-check two more of the upgraded 16 end-to-end through the
+  // anchor: Nightwolf (67.57 kg) and Sha (103.0 kg) both resolve from
+  // their own segments and carry the DERIVED class in the detail.
+  for (const [slug, total] of [['nightwolf', 67.57], ['sha', 103.0]] as const) {
+    const rec = massModelRecord(slug)!;
+    const anchored = anchoredBaseMassKg(rec, 'thighs');
+    assert(rec.total_mass_kg.class === 'DERIVED' && Math.abs(rec.total_mass_kg.value - total) < 1e-9
+      && anchored.source === 'mass-model-segments'
+      && Math.abs(anchored.massKg - JIGGLE_AREAS.thighs.baseMassKg * (total / 62)) < 0.02
+      && anchored.detail.includes('DERIVED') && !anchored.detail.includes('UNMEASURED'),
+      `anchoring: ${rec.name} upgraded record anchors at her DERIVED ${total} kg`,
+      `${anchored.massKg} ${anchored.detail}`);
+  }
 
   // Mammary anchors to MEASURED carriers where the record has them.
   const adriMammary = anchoredBaseMassKg(adri!, 'mammary');
