@@ -1,0 +1,4645 @@
+{
+ "schema": "mass-model-collection/v1",
+ "generated": "2026-11-09",
+ "sources_doc": "docs/build-a-bitch/biology-runtime/MASS-MODEL.md",
+ "characters": [
+  {
+   "slug": "adri",
+   "name": "Adri",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 59.6,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.813,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 18.1,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.206,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 3.9816
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 25.3738
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.5199
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.5199
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.8225
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.8225
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.3338
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.3338
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 8.8096
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 8.8096
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 2.867
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 2.867
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.7689
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.7689
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": {
+     "mass_kg": 2.6,
+     "volume_L": 2.75,
+     "class": "MEASURED",
+     "formula": "mesh volume 2.75 L x 945 kg/m^3",
+     "source": "waddle tissue study breast_measure.json (PP body-gait lane)"
+    },
+    "breast_R": {
+     "mass_kg": 2.35,
+     "volume_L": 2.49,
+     "class": "MEASURED",
+     "formula": "mesh volume 2.49 L x 945 kg/m^3",
+     "source": "waddle tissue study breast_measure.json (PP body-gait lane)"
+    },
+    "spring": {
+     "k_above_N_per_m": 73.5,
+     "k_below_N_per_m": 658.0,
+     "c_above_Ns_per_m": 1.83,
+     "c_below_Ns_per_m": 2.07,
+     "class": "DERIVED",
+     "source": "Cai 2018 \u2014 only published breast spring constants"
+    }
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.093,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "ann",
+   "name": "Ann",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 31.17,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.495,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 13.9,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.155,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 2.082
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 13.2679
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 0.7948
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 0.7948
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.4301
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.4301
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.1745
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.1745
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 4.6065
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 4.6065
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.4991
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.4991
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.4021
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.4021
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.07,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "astra",
+   "name": "Astra",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 41.45,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 2.062,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 9.8,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.105,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 2.7691
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 17.6466
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.0571
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.0571
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.5721
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.5721
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.2321
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.2321
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 6.1268
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 6.1268
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.9939
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.9939
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.5347
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.5347
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.047,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "awa-pop",
+   "name": "Awa Pop",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "biofemale",
+   "name": "BioFemale",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "build-a-bod-female",
+   "name": "Build-A-Bod Female",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 40.86,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.802,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 12.6,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.139,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 2.7292
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 17.3926
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.0418
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.0418
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.5638
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.5638
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.2288
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.2288
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 6.0386
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 6.0386
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.9652
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.9652
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.527
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.527
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.063,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "chatur",
+   "name": "Chatur",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 79.31,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.8,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 24.5,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.32,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 5.2979
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 33.762
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.0224
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.0224
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0945
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0945
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4441
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4441
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 11.7219
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 11.7219
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.8148
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.8148
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.0231
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.0231
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.144,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "chun-li-summer",
+   "name": "Chun-li Summer",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 37.0,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.786,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 11.6,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.127,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 2.4717
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 15.7513
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 0.9435
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 0.9435
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.5106
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.5106
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.2072
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.2072
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 5.4687
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 5.4687
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.7797
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.7797
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.4773
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.4773
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.057,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "conduit",
+   "name": "Conduit",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 104.86,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.888,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 29.4,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.383,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 7.0048
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 44.6396
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.674
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.674
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.4471
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.4471
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.5872
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.5872
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 15.4985
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 15.4985
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.0438
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.0438
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.3527
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.3527
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.172,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "cyborg-x",
+   "name": "Cyborg X",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "daldri",
+   "name": "Daldri",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-BROKEN-RUN",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "height excluded: raw height 2.93 m outside adult range (ROSTER-GAPS)",
+    "mass excluded: weight null; raw height 2.93 m outside adult range (ROSTER-GAPS)",
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "essi",
+   "name": "Essi",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "goldenthumbs",
+   "name": "GoldenThumbs",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 29.86,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 11.5,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.126,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 1.995
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 12.7135
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 0.7616
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 0.7616
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.4121
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.4121
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.1672
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.1672
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 4.414
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 4.414
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.4365
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.4365
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.3853
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.3853
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.057,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "height excluded: height under-measured \u2014 base mesh has no head; sheet height_m 1.317 m is a partial-body figure, not her stature (ROSTER-GAPS)"
+   ]
+  },
+  {
+   "slug": "jessy-2-0",
+   "name": "Jessy 2.0",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 117.97,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.324,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 67.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.838,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 7.8807
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 50.2216
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 3.0083
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 3.0083
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.628
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.628
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.6607
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.6607
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 17.4366
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 17.4366
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.6746
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.6746
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.5219
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.5219
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.377,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "kasumi",
+   "name": "Kasumi",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-BROKEN-RUN",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "height excluded: raw height 0.31 m, file scale broken (ROSTER-GAPS)",
+    "mass excluded: weight null; raw height 0.31 m, file scale broken (ROSTER-GAPS)",
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "kinpo",
+   "name": "Kinpo",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "kiriko",
+   "name": "Kiriko",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 106.13,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.813,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 32.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.418,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 7.0896
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 45.1806
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.7064
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.7064
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.4646
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.4646
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.5943
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.5943
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 15.6864
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 15.6864
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.105
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.105
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.3691
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.3691
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.188,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "lae-zel",
+   "name": "Lae'zel",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 45.15,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.822,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 13.6,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.151,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 3.0159
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 19.2196
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.1513
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.1513
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.623
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.623
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.2528
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.2528
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 6.6729
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 6.6729
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 2.1716
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 2.1716
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.5824
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.5824
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.068,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "lestya",
+   "name": "Lestya",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "madelyn",
+   "name": "Madelyn",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.675,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 26.2,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.345,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.155,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "mass excluded: sheet slice-weight 22.7 kg at 167.5 cm \u2014 ROSTER-GAPS records it implausible, not used. Root cause visible in the sheet itself: its slice volume (0.0231 m^3) is inconsistent with the roster's recorded bust/hip circumferences for her \u2014 the run under-captured her volume",
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "megami",
+   "name": "Megami",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 79.43,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.604,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 30.9,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.401,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 5.3062
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 33.8153
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.0256
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.0256
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0962
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0962
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4448
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4448
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 11.7404
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 11.7404
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.8208
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.8208
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.0247
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.0247
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.18,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "melanie-hazelton",
+   "name": "Melanie Hazelton",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 171.78,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.836,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 51.0,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.642,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 11.4751
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 73.1279
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 4.3805
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 4.3805
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 2.3706
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 2.3706
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.962
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.962
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 25.3895
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 25.3895
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 8.2628
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 8.2628
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 2.216
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 2.216
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.289,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "menajerii",
+   "name": "Menajerii",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 68.34,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.738,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 22.6,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.286,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.5652
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 29.093
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.7427
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.7427
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.9431
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.9431
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.3827
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.3827
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.1009
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.1009
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.2872
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.2872
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.8816
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.8816
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.129,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "michiko",
+   "name": "Michiko",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "nightwolf",
+   "name": "Nightwolf",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "o-rn",
+   "name": "O'rn",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "onyx",
+   "name": "Onyx",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "pond",
+   "name": "Pond",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 118.28,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.8,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 36.5,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.468,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 7.9014
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 50.3534
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 3.0162
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 3.0162
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.6323
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.6323
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.6624
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.6624
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 17.4823
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 17.4823
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.6894
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.6894
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.5259
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.5259
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.211,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "poppy",
+   "name": "Poppy",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "qhala",
+   "name": "Qhala",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 122.26,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.797,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 37.8,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.484,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 8.1669
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 52.0457
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 3.1176
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 3.1176
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.6872
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.6872
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.6847
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.6847
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 18.0699
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 18.0699
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.8807
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 5.8807
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.5771
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.5771
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.218,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "rahkasa",
+   "name": "Rahkasa",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-BROKEN-RUN",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "ryusan",
+   "name": "Ryusan",
+   "schema": "mass-model/v1",
+   "gaps_class": "MEASURED-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 92.21,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.8,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 28.5,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.372,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 6.1596
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 39.2538
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.3514
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 2.3514
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.2725
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.2725
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.5164
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.5164
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 13.6287
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 13.6287
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 4.4353
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 4.4353
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.1895
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 1.1895
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.167,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "saku-ra",
+   "name": "Saku Ra",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "scarlett",
+   "name": "Scarlett",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "height excluded: raw height 240.2 cm flagged not_measurable (ROSTER-GAPS)",
+    "mass excluded: sheet slice-weight 123.0 kg derives from the same broken run as her flagged height (raw 240.2 cm, not_measurable) \u2014 not used (ROSTER-GAPS)",
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "sha",
+   "name": "Sha",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "spooki",
+   "name": "Spooki",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "star",
+   "name": "Star",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "studio-female",
+   "name": "Studio Female",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 26.96,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.639,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 10.0,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.108,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 1.8012
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 11.4785
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 0.6876
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 0.6876
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.3721
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 0.3721
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.151
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.151
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 3.9853
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 3.9853
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.297
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 1.297
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.3478
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.3478
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.049,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "succubus",
+   "name": "Succubus",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "theory",
+   "name": "Theory",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "tobi",
+   "name": "Tobi",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 169.32,
+    "class": "DERIVED",
+    "source": "sheet weight_kg_slice = slice volume x density (mesh geometry measurement; density convention per measurements run)"
+   },
+   "height_m": {
+    "value": 1.8,
+    "class": "MEASURED",
+    "source": "docs/model-measurements/results sheet height_m (mesh slice run)"
+   },
+   "bmi": {
+    "value": 52.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.657,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 11.3104
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 72.0784
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 4.3176
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 4.3176
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 2.3366
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 2.3366
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.9482
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.9482
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 25.0251
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 25.0251
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 8.1442
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 8.1442
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 2.1842
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 2.1842
+    }
+   },
+   "segments_class": "DERIVED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.296,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": []
+  },
+  {
+   "slug": "torch",
+   "name": "Torch",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "waterfall",
+   "name": "Waterfall",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "wolf-womens",
+   "name": "Wolf Womens",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-BROKEN-RUN",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "yeah-chan",
+   "name": "Yeah!-Chan",
+   "schema": "mass-model/v1",
+   "gaps_class": "PARTIAL-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "height excluded: sheet scale unnormalised (raw height 4.86 units) (ROSTER-GAPS)",
+    "mass excluded: sheet scale unnormalised (raw height 4.86 units; slice weight 0.003 kg) \u2014 no absolute figure usable until rescaled re-measure (ROSTER-GAPS)",
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  },
+  {
+   "slug": "zen",
+   "name": "Zen",
+   "schema": "mass-model/v1",
+   "gaps_class": "UNMEASURED-NO-SHEET",
+   "profile_seed_status": "DESIGN-SEED (all 46 biology profiles are design seeds \u2014 PR #87)",
+   "total_mass_kg": {
+    "value": 73.63,
+    "class": "UNMEASURED",
+    "source": "NHANES-anchored population fallback: BMI median 28.3 x height 1.613 m^2 (variation research S7.2) \u2014 NO character measurement behind this number"
+   },
+   "height_m": {
+    "value": 1.613,
+    "class": "UNMEASURED",
+    "source": "NHANES 2015-18 women 20+ mean height 161.3 cm (population fallback)"
+   },
+   "bmi": {
+    "value": 28.3,
+    "class": "DERIVED",
+    "formula": "total_mass_kg / height_m^2"
+   },
+   "body_fat_fraction": {
+    "value": 0.37,
+    "class": "DERIVED",
+    "formula": "Gallagher BMI->fat bridge, women 20-39 (age not per-character on file; 20-39 band assumed and labelled)"
+   },
+   "segments_kg": {
+    "head": {
+     "fraction_of_total": 0.0668,
+     "mass_kg": 4.9185
+    },
+    "trunk": {
+     "fraction_of_total": 0.4257,
+     "mass_kg": 31.3443
+    },
+    "upper_arm_L": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "upper_arm_R": {
+     "fraction_of_total": 0.0255,
+     "mass_kg": 1.8776
+    },
+    "forearm_L": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "forearm_R": {
+     "fraction_of_total": 0.0138,
+     "mass_kg": 1.0161
+    },
+    "hand_L": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "hand_R": {
+     "fraction_of_total": 0.0056,
+     "mass_kg": 0.4123
+    },
+    "thigh_L": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "thigh_R": {
+     "fraction_of_total": 0.1478,
+     "mass_kg": 10.8825
+    },
+    "shank_L": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "shank_R": {
+     "fraction_of_total": 0.0481,
+     "mass_kg": 3.5416
+    },
+    "foot_L": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    },
+    "foot_R": {
+     "fraction_of_total": 0.0129,
+     "mass_kg": 0.9498
+    }
+   },
+   "segments_class": "UNMEASURED",
+   "segments_source": "de Leva 1996 female fractions x total mass (dimension scaling enters through the total mass, which is geometry-derived where a sheet exists)",
+   "tissue_carriers": {
+    "breast_L": null,
+    "breast_R": null,
+    "breast_note": "no breast geometry (volume) on file for this character \u2014 carrier not derivable from a bust perimeter alone"
+   },
+   "gravity": {
+    "g_m_per_s2": 9.81,
+    "sag_factor": 1.166,
+    "sag_class": "DERIVED",
+    "sag_formula": "1 + 0.45*body_fat_fraction (Physics PR #12 law; muscle term 0.15*muscle omitted \u2014 no per-character muscle measure on file)"
+   },
+   "notes": [
+    "total mass is the population fallback, not a measurement of this character"
+   ]
+  }
+ ]
+}
