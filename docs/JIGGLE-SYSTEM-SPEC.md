@@ -72,11 +72,18 @@ from 0.085 m to 0.095 m.
 
 `AREA_COUPLINGS` (`JiggleProfiles.ts`), applied by `resolveProfile`:
 thighs follow glutes — thigh amplitude clamp is held at 60-70% of the
-glute clamp, and thigh drive is phase-lagged 40 ms (band 30-50 ms) behind
-the glutes via `phaseLagSec`, which `JiggleBoneSystem` consumes as a
-delayed rest-position drive. Amplitude band is study-MEASURED; the lag
-figure is the study's spring-model target (labelled DERIVED there). Hips
-are the gait driver and are not coupled.
+glute clamp. Amplitude band is study-MEASURED.
+
+Phase lag was REMOVED 2026-11-09: the coupling previously delayed the
+thigh drive by 40 ms, a figure the 2026-11-08 study derived from a spring
+model (labelled DERIVED there, never measured). The 2026-11-09 glute
+RESTUDY tracked the cheek surface directly (silhouette, reel
+2430215264052490) and measured it essentially in phase with the pelvis
+(back-segment phase -11 deg, lag ~ -13 ms). Shipped couplings therefore
+carry `phaseLagSec = 0` — no artificial lag anywhere. The
+`JiggleBoneSystem` history-ring delay remains as an engine feature for
+explicit callers; `resolveProfile` does not use it. Hips are the gait
+driver and are not coupled.
 
 ## Roster scale table
 

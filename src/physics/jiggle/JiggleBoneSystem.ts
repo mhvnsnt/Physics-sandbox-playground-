@@ -1,22 +1,36 @@
 /**
  * JiggleBoneSystem — spring-bone secondary-motion simulation.
  *
- * Model (VRM Spring Bone style, verlet integration in world space):
- * each jiggle bone tracks a simulated tip position with inertia. The tip's
- * rest position rides the parent bone's animation; the simulated tip lags
- * behind with spring overshoot — the classic Tekken/VRM spring-bone behavior.
- * Body motion is what excites the system: fast parent movement -> visible lag
- * and settle. Gravity adds natural sag along the parent's down axis.
+ * Model (industry-standard spring bone, force-integrated): each jiggle bone
+ * tracks a simulated tip position in world space. The tip is a mass on a
+ * true force spring anchored to the animated rest position:
+ *   acc = -omega^2 * (pos - anchor) - 2*zeta*omega * (vel - driveVel)
+ *         + gravityVec
+ * integrated semi-implicitly (velocity first, then position). Damping acts
+ * on velocity RELATIVE to the moving rest position (base excitation — the
+ * standard form for tissue driven by a moving skeleton), which is what lets
+ * the surface track gait at ~unity gain with ~zero phase delay instead of
+ * trailing it. The spring anchor is gravity-preloaded
+ * (anchor = rest - gravityVec / omega^2), formalizing that the authored
+ * rest shape already includes gravity: at rest the tip sits exactly on the
+ * animated rest position, with no static sag. Bone-length projection,
+ * amplitude clamp and angular limit are applied after integration, as
+ * before. Units: meters, seconds.
  *
- * Per substep:
- *   vel       = (pos - prev) * (1 - dragForce)
- *   posNext   = pos + vel + gravity * gravityPower * h^2
- *   posNext   = lerp(posNext, restWorld, 1 - exp(-stiffness * h))
- *   posNext   = parentPos + normalize(posNext - parentPos) * boneLength
- *   offset    = parentWorldInverse * pos - restLocal   (written to the bone)
- *
- * Units: meters, seconds. Verlet + drag is unconditionally stable for the
- * parameter ranges in JiggleAreas; a NaN guard still protects the skeleton.
+ * 2026-11-09 (glute-motion RESTUDY correction): the previous solver chased
+ * the rest position with a first-order positional lerp. Measured against
+ * the reel-2430215264052490 surface restudy (silhouette-tracked cheek
+ * surface, ~/workspace/your_files/glute-restudy-20261109/), that chase
+ * IRONED OUT the gait: surface sway came out at 0.82x the pelvis drive and
+ * the tip hung ~6.3 cm below rest at equilibrium. The restudy measured the
+ * actual surface behavior this solver now encodes: per-cheek vertical
+ * travel 5.22/6.48 cm p2p (1.3-1.7x the pelvis hip-point bounce), L/R
+ * near anti-phase (152 deg) driven by pelvis roll, cadence 1:1 with the
+ * pelvis, and NO measurable tissue lag (back segment phase -11 deg, lag
+ * ~ -13 ms; autocorrelation decay 0.17-0.23 s — no free ringing). The
+ * earlier study's 80-130 ms lag target and 1.20-1.35x lateral overshoot
+ * were spring-model extrapolations, never measurements; they are removed
+ * (see AREA_COUPLINGS in JiggleProfiles — shipped phase lags are now 0).
  *
  * JIGGLE PHYSICS 2.0 (2026-10-19): adds KawaiiPhysics-ported systems —
  * per-bone sphere/capsule colliders (JiggleColliders), XPBD distance
@@ -24,12 +38,10 @@
  * and explicit per-bone angular limits (JiggleConstraints.clampAngle).
  * See third-party/kawaiiphysics/PORT-NOTES.md.
  *
- * 2026-11-08 (glute-motion study application): per-bone PHASE LAG. When a
- * bone's params carry phaseLagSec > 0 (coupled follower areas — thighs
- * behind glutes, see AREA_COUPLINGS in JiggleProfiles), the spring chases a
- * delayed copy of the animated rest position from a per-bone history ring,
- * so the follower tissue physically trails its leader instead of moving in
- * lockstep. Bones with phaseLagSec = 0 are bit-identical to before.
+ * Per-bone PHASE LAG (engine feature, retained): when a bone's params
+ * carry phaseLagSec > 0, the spring chases a delayed copy of the animated
+ * rest position from a per-bone history ring. No shipped profile sets a
+ * non-zero lag after the 2026-11-09 restudy correction.
  */
 import * as THREE from 'three';
 import { ResolvedJiggleParams, JiggleAreaId } from './JiggleAreas';
@@ -60,6 +72,8 @@ interface JiggleBoneState {
   restHistory: THREE.Vector3[];
   restHistoryHead: number; // next write index
   restHistoryCount: number; // valid entries, <= REST_HISTORY_LEN
+  /** Previous substep's drive rest position (world), for drive velocity. */
+  prevDriveRest: THREE.Vector3;
 }
 
 /** Depth of the per-bone rest-position history ring (substeps). At the
@@ -74,6 +88,34 @@ const _dir = new THREE.Vector3();
 const _tmpDir = new THREE.Vector3();
 const _inv = new THREE.Matrix4();
 const _grav = new THREE.Vector3(0, -9.81, 0);
+const _vel = new THREE.Vector3();
+const _driveVel = new THREE.Vector3();
+const _anchor = new THREE.Vector3();
+const _acc = new THREE.Vector3();
+const _newPos = new THREE.Vector3();
+
+/**
+ * Natural-frequency law for the force spring: f_n (Hz) = BASE + PER_STIFFNESS
+ * x the area's derived stiffness. Anchored so shipped areas land at
+ * f_n ~ 3.7-8 Hz (STAR glutes 4.60 Hz, female-default glutes 5.22 Hz,
+ * calves ~8 Hz): soft tissue then tracks 1-2 Hz gait near unity with a
+ * fast settle, matching the restudy's measured 1:1 cadence and ~0 ms lag,
+ * instead of the old positional chase's 0.82x iron-out at 0.94 Hz. The
+ * constants were set against the restudy's measured amplitude band
+ * (cheek vertical 1.3-1.7x pelvis bounce — see jiggle.test.ts restudy
+ * section): lower f_n or damping over-amplifies the 2x bounce harmonic
+ * past the band top.
+ */
+export const SPRING_FREQ_BASE_HZ = 2.4;
+export const SPRING_FREQ_PER_STIFFNESS_HZ = 1.35;
+/**
+ * Damping-ratio law: zeta = clamp(params.damping x SCALE, MIN, MAX).
+ * params.damping is a VRM-style drag fraction (0.28-0.68 shipped); scaled
+ * into a physical damping ratio for the force spring.
+ */
+export const SPRING_ZETA_SCALE = 1.6;
+export const SPRING_ZETA_MIN = 0.30;
+export const SPRING_ZETA_MAX = 0.95;
 
 export class JiggleBoneSystem {
   private states: JiggleBoneState[] = [];
@@ -100,6 +142,7 @@ export class JiggleBoneSystem {
       restHistory: Array.from({ length: REST_HISTORY_LEN }, () => new THREE.Vector3()),
       restHistoryHead: 0,
       restHistoryCount: 0,
+      prevDriveRest: _rest.clone(),
     });
   }
 
@@ -191,6 +234,7 @@ export class JiggleBoneSystem {
     if (!st.initialized) {
       st.pos.copy(_rest);
       st.prev.copy(_rest);
+      st.prevDriveRest.copy(_rest);
       // prefill the lag history with the current rest: no startup transient
       for (const v of st.restHistory) v.copy(_rest);
       st.restHistoryHead = 0;
@@ -198,7 +242,8 @@ export class JiggleBoneSystem {
       st.initialized = true;
     }
 
-    // phase lag (coupled follower areas): chase a delayed copy of the rest
+    // phase lag (engine feature; no shipped profile uses it after the
+    // 2026-11-09 restudy correction): chase a delayed copy of the rest
     // position so this tissue trails its leader area by phaseLagSec.
     let driveRest = _rest;
     if (p.phaseLagSec > 0) {
@@ -213,21 +258,30 @@ export class JiggleBoneSystem {
       driveRest = _driveRest;
     }
 
-    // verlet inertia, damped by dragForce
-    const drag = THREE.MathUtils.clamp(p.damping, 0, 0.99);
-    const vx = (st.pos.x - st.prev.x) * (1 - drag);
-    const vy = (st.pos.y - st.prev.y) * (1 - drag);
-    const vz = (st.pos.z - st.prev.z) * (1 - drag);
-    st.prev.copy(st.pos);
-    const h2 = h * h;
-    st.pos.x += vx + _grav.x * p.gravity * h2;
-    st.pos.y += vy + _grav.y * p.gravity * h2;
-    st.pos.z += vz + _grav.z * p.gravity * h2;
+    // ---- force spring (2026-11-09 restudy correction) ----
+    // Drive velocity from the rest position's own motion this substep —
+    // the feedforward half of relative damping.
+    _driveVel.copy(driveRest).sub(st.prevDriveRest).divideScalar(h);
+    st.prevDriveRest.copy(driveRest);
+    // Tip velocity from the verlet state pair.
+    _vel.copy(st.pos).sub(st.prev).divideScalar(h);
 
-    // stiffness: pull toward the (possibly phase-lagged) rest position
-    // (frame-rate independent)
-    const t = 1 - Math.exp(-p.stiffness * h);
-    st.pos.lerp(driveRest, THREE.MathUtils.clamp(t, 0, 1));
+    const omega = 2 * Math.PI
+      * (SPRING_FREQ_BASE_HZ + SPRING_FREQ_PER_STIFFNESS_HZ * p.stiffness);
+    const zeta = THREE.MathUtils.clamp(
+      p.damping * SPRING_ZETA_SCALE, SPRING_ZETA_MIN, SPRING_ZETA_MAX);
+    // Gravity-preloaded anchor: the spring's equilibrium under gravity is
+    // exactly the animated rest position, so the surface sits on the body
+    // at rest (the old chase hung ~6.3 cm low — audit FAIL).
+    _anchor.copy(driveRest).addScaledVector(_grav, -(p.gravity / (omega * omega)));
+    _acc.copy(st.pos).sub(_anchor).multiplyScalar(-omega * omega)
+      .addScaledVector(_tmpDir.copy(_vel).sub(_driveVel), -2 * zeta * omega)
+      .addScaledVector(_grav, p.gravity);
+    // semi-implicit integration: velocity first, then position
+    _vel.addScaledVector(_acc, h);
+    _newPos.copy(st.pos).addScaledVector(_vel, h);
+    st.prev.copy(st.pos);
+    st.pos.copy(_newPos);
 
     // preserve bone length (rigid spring-bone link)
     _dir.subVectors(st.pos, _parentPos);

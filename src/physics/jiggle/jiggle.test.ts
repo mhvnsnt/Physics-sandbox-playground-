@@ -294,8 +294,8 @@ console.log('== area coupling: thighs follow glutes ==');
     const ratio = r.thighs.amplitude / r.glutes.amplitude;
     assert(ratio >= 0.60 && ratio <= 0.70,
       `${profile.characterId}: thigh amplitude coupled at 60-70% of glutes`, `${ratio}`);
-    assert(r.thighs.phaseLagSec >= 0.03 && r.thighs.phaseLagSec <= 0.05,
-      `${profile.characterId}: thigh phase lag in the 30-50 ms band`, `${r.thighs.phaseLagSec}`);
+    assert(r.thighs.phaseLagSec === 0,
+      `${profile.characterId}: no artificial thigh phase lag (restudy 2026-11-09: surface in phase, ~-13 ms)`, `${r.thighs.phaseLagSec}`);
     assert(r.glutes.phaseLagSec === 0, `${profile.characterId}: glutes (leader) carry no lag`);
   }
 }
@@ -356,6 +356,12 @@ console.log('== pelvis-roll differential (study rec. 6) ==');
   // and the L/R differential keeps >= 2.8 cm p2p (the study's measured
   // difference signal was 15.3 px ~ 2.88 cm p2p) — and the XPBD pair
   // cohesion pass must not cancel it (>= 90% survival vs cohesion off).
+  // METRIC CORRECTION (2026-11-09 restudy fix): travel is measured as
+  // ABSOLUTE tip travel, as this criterion always stated. The original
+  // version measured tip-minus-rigid deflection, which the old iron-out
+  // solver happened to inflate; the corrected force spring rides the
+  // animation (deflection ~0 by design), so deflection no longer measures
+  // travel at all.
   const rollRun = (cohesion: number | null) => {
     const root = new THREE.Bone(); root.name = 'Root';
     const parent = new THREE.Bone(); parent.name = 'Hips';
@@ -374,10 +380,7 @@ console.log('== pelvis-roll differential (study rec. 6) ==');
     sys.addBone({ bone: R, area: 'glutes', params });
     if (cohesion !== null) sys.constrainPair(0, 1, cohesion);
     sys.step(1 / 60);
-    const restL = L.position.clone();
-    const restR = R.position.clone();
     const w = new THREE.Vector3();
-    const r = new THREE.Vector3();
     let minL = 1e9; let maxL = -1e9; let minD = 1e9; let maxD = -1e9;
     const F = 0.94; const AMP = 5 * Math.PI / 180; const DT = 1 / 60;
     for (let i = 0; i < 8 / DT; i++) {
@@ -388,13 +391,11 @@ console.log('== pelvis-roll differential (study rec. 6) ==');
       root.updateMatrixWorld(true);
       if (t > 5) { // steady state only
         L.getWorldPosition(w);
-        r.copy(restL).applyMatrix4(parent.matrixWorld);
-        const oL = w.y - r.y;
+        const yL = w.y;
         R.getWorldPosition(w);
-        r.copy(restR).applyMatrix4(parent.matrixWorld);
-        const oR = w.y - r.y;
-        minL = Math.min(minL, oL); maxL = Math.max(maxL, oL);
-        const d = oL - oR;
+        const yR = w.y;
+        minL = Math.min(minL, yL); maxL = Math.max(maxL, yL);
+        const d = yL - yR;
         minD = Math.min(minD, d); maxD = Math.max(maxD, d);
       }
     }
@@ -409,6 +410,187 @@ console.log('== pelvis-roll differential (study rec. 6) ==');
   assert(withCohesion.diffP2p >= 0.9 * without.diffP2p,
     'roll drive: XPBD cohesion does not cancel the differential',
     `${withCohesion.diffP2p} vs ${without.diffP2p}`);
+}
+
+console.log('== glute-motion RESTUDY surface bands (2026-11-09) ==');
+{
+  // CORRECTED MEASUREMENTS — reel 2430215264052490 restudy: the cheek
+  // SURFACE was silhouette-tracked directly this time (frontal f30-84).
+  // Measured: per-cheek vertical travel L 5.22 / R 6.48 cm p2p = 1.3-1.7x
+  // the pelvis hip-point bounce (3.9 cm) in the same frames, roll-driven;
+  // L/R phase difference 152 deg (near anti-phase); cadence ~1 Hz, 1:1 vs
+  // pelvis; back-segment dominant 0.94 Hz with phase -11 deg vs pelvis
+  // bounce (lag ~ -13 ms — NO measurable tissue lag); autocorrelation
+  // decay 0.17-0.23 s (no free ringing). The prior study's surface targets
+  // (1.20-1.35x lateral overshoot, 80-130 ms lag) were spring-model
+  // extrapolations and are NOT asserted anywhere anymore.
+  //
+  // Drive = frontal-segment reconstruction on the repo roll-test rig:
+  // sway +-3.3 cm @ 0.94 Hz, pelvis roll +-5 deg @ 0.94 Hz (1 cycle per
+  // stride), pelvis bounce +-1.95 cm @ 1.88 Hz (2 cycles per stride —
+  // the standard gait structure; the short frontal window could not
+  // resolve the bounce frequency, so the test asserts the roll-frequency
+  // relationships the restudy DID measure and the bounce amplitude it
+  // measured, 3.9 cm p2p). Surface points are cheek apices: bone origin
+  // offset outward/down/back (lateral lever 0.17 m from midline).
+  // LATERAL is asserted only as ~1.0x tracking of the animation's own
+  // sway: the restudy's frontal lateral tracks were contaminated by
+  // leg-crossing, so lateral surface travel is UNMEASURED and PROVISIONAL
+  // pending a closer >= 60 fps back-view clip. No gain is invented.
+  const SURF_L = new THREE.Vector3(-0.06, -0.03, -0.04);
+  const SURF_R = new THREE.Vector3(0.06, -0.03, -0.04);
+  const p95p5 = (a: number[]): number => {
+    const s = [...a].sort((x, y) => x - y);
+    const q = (p: number) => s[Math.min(s.length - 1, Math.max(0, Math.floor(p * s.length)))];
+    return q(0.95) - q(0.05);
+  };
+  const wrap180 = (d: number) => { while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
+  // Demeaned LSQ harmonic fits (no constant regressor: the ~1 m DC height
+  // would otherwise leak into the coefficients).
+  const fitAt = (ts: number[], ysIn: number[], w: number) => {
+    const mean = ysIn.reduce((a, b) => a + b, 0) / ysIn.length;
+    const ys = ysIn.map((y) => y - mean);
+    let ss = 0; let cc = 0; let sc = 0; let ys2 = 0; let yc = 0;
+    for (let i = 0; i < ts.length; i++) {
+      const s = Math.sin(w * ts[i]); const c = Math.cos(w * ts[i]);
+      ss += s * s; cc += c * c; sc += s * c; ys2 += ys[i] * s; yc += ys[i] * c;
+    }
+    const det = ss * cc - sc * sc;
+    const a = (ys2 * cc - yc * sc) / det;
+    const b = (yc * ss - ys2 * sc) / det;
+    return { amp: Math.hypot(a, b), phaseDeg: Math.atan2(b, a) * 180 / Math.PI };
+  };
+  const fitTwoFreq = (ts: number[], ysIn: number[], w1: number, w2: number) => {
+    const mean = ysIn.reduce((a, b) => a + b, 0) / ysIn.length;
+    const ys = ysIn.map((y) => y - mean);
+    const A = Array.from({ length: 4 }, () => new Array(4).fill(0));
+    const v = new Array(4).fill(0);
+    for (let i = 0; i < ts.length; i++) {
+      const b = [Math.sin(w1 * ts[i]), Math.cos(w1 * ts[i]), Math.sin(w2 * ts[i]), Math.cos(w2 * ts[i])];
+      for (let r2 = 0; r2 < 4; r2++) { for (let c2 = 0; c2 < 4; c2++) A[r2][c2] += b[r2] * b[c2]; v[r2] += ys[i] * b[r2]; }
+    }
+    for (let c = 0; c < 4; c++) {
+      let piv = c;
+      for (let r2 = c + 1; r2 < 4; r2++) if (Math.abs(A[r2][c]) > Math.abs(A[piv][c])) piv = r2;
+      [A[c], A[piv]] = [A[piv], A[c]]; [v[c], v[piv]] = [v[piv], v[c]];
+      for (let r2 = c + 1; r2 < 4; r2++) {
+        const f = A[r2][c] / A[c][c];
+        for (let k = c; k < 4; k++) A[r2][k] -= f * A[c][k];
+        v[r2] -= f * v[c];
+      }
+    }
+    const x = new Array(4).fill(0);
+    for (let r2 = 3; r2 >= 0; r2--) {
+      let s = v[r2];
+      for (let k = r2 + 1; k < 4; k++) s -= A[r2][k] * x[k];
+      x[r2] = s / A[r2][r2];
+    }
+    return { amp: Math.hypot(x[0], x[1]), phaseDeg: Math.atan2(x[1], x[0]) * 180 / Math.PI };
+  };
+
+  const surfRun = (profile: typeof STAR_PROFILE) => {
+    const resolved = resolveProfile(profile);
+    const root = new THREE.Bone(); root.name = 'Root';
+    const hips = new THREE.Bone(); hips.name = 'Hips';
+    hips.position.set(0, 1, 0); root.add(hips);
+    const mk = (pos: [number, number, number], name: string) => {
+      const b = new THREE.Bone(); b.name = name; b.position.set(...pos); hips.add(b); return b;
+    };
+    const gluteL = mk([-0.11, 0.02, -0.09], 'Glute_L');
+    const gluteR = mk([0.11, 0.02, -0.09], 'Glute_R');
+    const thighL = mk([-0.10, -0.08, -0.02], 'Thigh_L');
+    const thighR = mk([0.10, -0.08, -0.02], 'Thigh_R');
+    root.updateMatrixWorld(true);
+    const sys = new JiggleBoneSystem();
+    sys.addBone({ bone: gluteL, area: 'glutes', params: resolved.glutes });
+    sys.addBone({ bone: gluteR, area: 'glutes', params: resolved.glutes });
+    sys.addBone({ bone: thighL, area: 'thighs', params: resolved.thighs });
+    sys.addBone({ bone: thighR, area: 'thighs', params: resolved.thighs });
+    sys.constrainPair(0, 1, 0.8);
+    sys.step(DT60);
+    const restL = gluteL.position.clone();
+    const restR = gluteR.position.clone();
+    const w = new THREE.Vector3();
+    const r = new THREE.Vector3();
+    const F = 0.94; const DT = 1 / 60; const DUR = 14;
+    const rows: { t: number; sL: THREE.Vector3; sR: THREE.Vector3; rL: THREE.Vector3; rR: THREE.Vector3 }[] = [];
+    for (let i = 0; i <= DUR / DT; i++) {
+      const t = i * DT;
+      hips.position.x = 0.033 * Math.sin(2 * Math.PI * F * t);
+      hips.position.y = 1 + 0.0195 * Math.sin(2 * Math.PI * 2 * F * t);
+      hips.rotation.z = (5 * Math.PI / 180) * Math.sin(2 * Math.PI * F * t);
+      hips.updateMatrixWorld(true);
+      sys.step(DT);
+      root.updateMatrixWorld(true);
+      rows.push({
+        t,
+        sL: gluteL.localToWorld(w.copy(SURF_L)).clone(),
+        sR: gluteR.localToWorld(w.copy(SURF_R)).clone(),
+        rL: r.copy(restL).add(SURF_L).applyMatrix4(hips.matrixWorld).clone(),
+        rR: r.copy(restR).add(SURF_R).applyMatrix4(hips.matrixWorld).clone(),
+      });
+    }
+    const st = rows.filter((x) => x.t > 9);
+    const ts = st.map((x) => x.t);
+    const col = (k: 'sL' | 'sR' | 'rL' | 'rR', idx: 0 | 1) => st.map((x) => x[k].getComponent(idx));
+    const wR = 2 * Math.PI * F;
+    const diff = st.map((x) => x.sL.y - x.sR.y);
+    const diffRig = st.map((x) => x.rL.y - x.rR.y);
+    const fitDiff = fitAt(ts, diff, wR);
+    const fitDiffRig = fitAt(ts, diffRig, wR);
+    const lagMs = Math.abs(wrap180(fitDiff.phaseDeg - fitDiffRig.phaseDeg)) / 360 / F * 1000;
+    const fitL = fitTwoFreq(ts, col('sL', 1), wR, 2 * wR);
+    const fitR = fitTwoFreq(ts, col('sR', 1), wR, 2 * wR);
+    // rest sag: fresh system, no drive
+    const sys2 = new JiggleBoneSystem();
+    const root2 = new THREE.Bone();
+    const hips2 = new THREE.Bone(); hips2.position.set(0, 1, 0); root2.add(hips2);
+    const g2 = new THREE.Bone(); g2.position.set(-0.11, 0.02, -0.09); hips2.add(g2);
+    root2.updateMatrixWorld(true);
+    sys2.addBone({ bone: g2, area: 'glutes', params: resolved.glutes });
+    const restW = new THREE.Vector3();
+    g2.getWorldPosition(restW);
+    const restSurf = restW.clone().add(SURF_L);
+    let sagSum = 0; let sagN = 0;
+    const w2 = new THREE.Vector3();
+    for (let i = 0; i <= 3 / DT; i++) {
+      hips2.updateMatrixWorld(true);
+      sys2.step(DT);
+      root2.updateMatrixWorld(true);
+      if (i * DT > 2) { sagSum += g2.localToWorld(w2.copy(SURF_L)).distanceTo(restSurf); sagN++; }
+    }
+    return {
+      vertL: p95p5(col('sL', 1)), vertR: p95p5(col('sR', 1)),
+      rigL: p95p5(col('rL', 1)), rigR: p95p5(col('rR', 1)),
+      latL: p95p5(col('sL', 0)) / p95p5(col('rL', 0)),
+      latR: p95p5(col('sR', 0)) / p95p5(col('rR', 0)),
+      phaseDiffLR: Math.abs(wrap180(fitL.phaseDeg - fitR.phaseDeg)),
+      lagMs,
+      cadenceRatio: fitDiff.amp / (p95p5(diff) / 2),
+      sag: sagSum / sagN,
+    };
+  };
+  const DT60 = 1 / 60;
+  for (const profile of [STAR_PROFILE, FEMALE_ROSTER_SCALE]) {
+    const m = surfRun(profile);
+    const id = profile.characterId;
+    assert(m.vertL / 0.039 >= 1.3 && m.vertL / 0.039 <= 1.7,
+      `${id}: restudy band — L cheek vertical in 1.3-1.7x pelvis bounce`, `ratio=${(m.vertL / 0.039).toFixed(3)}`);
+    assert(m.vertR / 0.039 >= 1.3 && m.vertR / 0.039 <= 1.7,
+      `${id}: restudy band — R cheek vertical in 1.3-1.7x pelvis bounce`, `ratio=${(m.vertR / 0.039).toFixed(3)}`);
+    assert(m.vertL / m.rigL >= 0.92 && m.vertL / m.rigL <= 1.25,
+      `${id}: surface keeps the animation's vertical travel (no iron-out)`, `ratio=${(m.vertL / m.rigL).toFixed(3)}`);
+    assert(m.latL >= 0.85 && m.latL <= 1.25 && m.latR >= 0.85 && m.latR <= 1.25,
+      `${id}: lateral tracks pelvis sway at ~1.0x (provisional, unmeasured)`, `L=${m.latL.toFixed(3)} R=${m.latR.toFixed(3)}`);
+    assert(m.phaseDiffLR >= 130 && m.phaseDiffLR <= 180,
+      `${id}: L/R roll component near anti-phase (restudy measured 152 deg)`, `${m.phaseDiffLR.toFixed(1)}`);
+    assert(m.lagMs <= 35,
+      `${id}: differential lag ~0 ms (restudy measured -13 ms)`, `${m.lagMs.toFixed(1)} ms`);
+    assert(m.cadenceRatio >= 0.9,
+      `${id}: differential motion is at the drive frequency (1:1 cadence)`, `${m.cadenceRatio.toFixed(3)}`);
+    assert(m.sag <= 0.008,
+      `${id}: no rest sag — surface sits on the body`, `${(m.sag * 100).toFixed(2)} cm`);
+  }
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

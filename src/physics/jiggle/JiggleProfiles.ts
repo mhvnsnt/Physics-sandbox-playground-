@@ -83,15 +83,22 @@ export const MALE_FAT_ROSTER_SCALE: JiggleCharacterProfile = {
 /**
  * Inter-area coupling rules, applied by resolveProfile AFTER per-area
  * derivation. A follower area's motion is slaved to its leader: its
- * amplitude clamp is held inside a ratio band of the leader's clamp, and
- * its drive is phase-lagged behind the leader's.
+ * amplitude clamp is held inside a ratio band of the leader's clamp.
  *
- * thighs -> glutes is MEASURED-anchored (glute-motion study rec. 4,
- * docs/GLUTE-MOTION-STUDY-2026-11-08.md): thighs couple at 60-70% of glute
- * amplitude with a phase lag of +30-50 ms behind glutes. The study's lag
- * figure is spring-model-derived (tissue lag was not directly measurable
- * in the source clip) — labelled DERIVED there and here. The hips area is
- * the gait driver, not a follower, and is deliberately not coupled.
+ * thighs -> glutes amplitude coupling is anchored to the glute-motion
+ * study rec. 4 (docs/GLUTE-MOTION-STUDY-2026-11-08.md): thighs couple at
+ * 60-70% of glute amplitude.
+ *
+ * PHASE LAG REMOVED (2026-11-09, glute-motion RESTUDY): the coupling
+ * previously also delayed the thigh drive by 40 ms — a figure the old
+ * study derived from a spring model, never measured. The restudy
+ * (silhouette-tracked cheek surface, reel 2430215264052490) measured the
+ * surface moving essentially IN PHASE with the pelvis (back-segment phase
+ * -11 deg, lag ~ -13 ms; no resolvable tissue lag at 29.97 fps). Shipped
+ * lags are therefore 0: no artificial delay is added anywhere. The
+ * JiggleBoneSystem history-ring feature remains for explicit callers, but
+ * resolveProfile no longer uses it. The hips area is the gait driver, not
+ * a follower, and is deliberately not coupled.
  */
 export interface AreaCoupling {
   follower: JiggleAreaId;
@@ -109,7 +116,7 @@ export const AREA_COUPLINGS: AreaCoupling[] = [
   {
     follower: 'thighs', leader: 'glutes',
     ratioMin: 0.60, ratioMax: 0.70, ratioTarget: 0.65,
-    lagSec: 0.040, // mid of the study's 30-50 ms band
+    lagSec: 0, // restudy 2026-11-09: surface measured in phase (~ -13 ms); no artificial lag
   },
 ];
 

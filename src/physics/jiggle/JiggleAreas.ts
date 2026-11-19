@@ -27,9 +27,12 @@
  *    band (gravity 1.3-1.5).
  *  - AMPLITUDE: scales with fat mass (unchanged curve); the glutes area also
  *    carries MEASURED envelope floors from the study (see amplitudeFloors).
- *  - COUPLING: follower areas phase-lag their leader (JiggleProfiles
- *    AREA_COUPLINGS) — thighs trail glutes by 30-50 ms (study rec. 4; the lag
- *    figure is spring-model-derived in the study, labelled as such there).
+ *  - COUPLING: follower areas couple to their leader's amplitude
+ *    (JiggleProfiles AREA_COUPLINGS) — thighs at 60-70% of glutes (study
+ *    rec. 4). The rec. 4 phase lag (30-50 ms, spring-model-derived, never
+ *    measured) was REMOVED 2026-11-09: the glute-motion restudy measured
+ *    the surface in phase with the pelvis (lag ~ -13 ms), so shipped
+ *    couplings carry lagSec = 0.
  * Every coefficient below is a NAMED constant so the per-character mass-model
  * pass can re-derive them from measurement-sheet data without hunting through
  * formulas.
