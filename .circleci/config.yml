@@ -1,0 +1,36 @@
+# CI cascade — CircleCI parallel second system for mhvnsnt/Physics-sandbox-playground-
+# Mirrors the repo's own checks from package.json:
+#   lint  = tsc --noEmit
+#   test  = npm run lint + node test-jolt.js + node test-jolt-init.js + node test-jolt-joint.js
+#           + node test-gltf.js + node test-csg.js + node test-yuka.js + node test-recast.js
+#           + npx tsx src/tests/runGate.ts + npx tsx src/physics/jiggle/jiggle.test.ts
+#   build = vite build
+# IMPORTANT: CircleCI runs these same checks as a SECOND system. It does NOT
+# auto-take-over when GitHub Actions dies — if GitHub is down, someone still has
+# to look at CircleCI. Honest parallel backup, not automatic failover.
+# Intended path in the repo: .circleci/config.yml
+version: 2.1
+
+jobs:
+  checks:
+    docker:
+      - image: cimg/node:22.14
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+      - run:
+          name: Lint (tsc --noEmit)
+          command: npm run lint
+      - run:
+          name: Tests (physics gate suite)
+          command: npm test
+      - run:
+          name: Build (vite build)
+          command: npm run build
+
+workflows:
+  version: 2
+  checks:
+    jobs:
+      - checks
