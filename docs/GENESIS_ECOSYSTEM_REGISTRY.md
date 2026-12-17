@@ -49,3 +49,6 @@ creator_pilot_eirie_implants_g9.glb (39.4MB, local only, quota).
 Mapping error mean 2.9-3.3cm aligned space; variant 05 extreme by pack
 design (16.5cm delta), smooth, named. Front+side pictures per variant in
 reports/genesis-fix-2026-12-17/. Board overall ~45%, models in game ~4%.
+
+## Wave 2 dial queue 173-241 (Dec 17 2026)
+69 more FREE Genesis 8/8.1/9 dial/complement packs queued in XXXSL RENDERHUB_QUEUE.md items 173-241, report reports/dial-hunt-wave2-2026-12-17/DIAL_HUNT_WAVE2.md in XXXSL. Claimed in hand: 0 (RenderHub cap spent Dec 17; sign-in sources need live browser). Same-day wiring rule per item. Canonical chunks+manifest land in XXXSL when claimed; this registry entry is the cross-repo pointer. Board overall ~45%, models in game ~4%.
