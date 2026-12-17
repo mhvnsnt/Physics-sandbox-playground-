@@ -1,6 +1,6 @@
 # Genesis 8/8.1/9 Ecosystem Registry
 
-User Dec 17 2026 verdict: ITF Dev Kit G9 Vol 1, Fitness Body Morph G8/8.1, Breast Implants G9 "really nice" — get everything like that, all free Genesis ecosystem types, into the repos: XXXSL (canonical chunks+manifest), so-real (3D show), Physics-sandbox-playground- (physics), chimera-female-models (GTA female models). Registry entry per pack here; big binaries canonical in XXXSL only, pull from there. Licences recorded, never a gate. Wiring into creator/physics menus owed for Dec 15-17 packs, not claimed wired.
+User Dec 17 2026 verdict: ITF Dev Kit G9 Vol 1, Fitness Body Morph G8/8.1, Breast Implants G9 "really nice" — get everything like that, all free Genesis ecosystem types, into the repos: XXXSL (canonical chunks+manifest), so-real (3D show), Physics-sandbox-playground- (physics), chimera-female-models (GTA female models). Registry entry per pack here; big binaries canonical in XXXSL only, pull from there. Licences recorded, never a gate. WIRED Dec 17, 2026 (user order 15:11 CST): see Wired status section below + XXXSL reports/genesis-wiring-2026-12-17/.
 
 ## In hand (landed XXXSL main)
 - ITF Dev Kit G9 Vol 1 (intheflesh) FREE Extended Use, sha256 b2215431b5d452484ceb62fe13919209d0991628db80fac9e4145dc698e73af7, XXXSL binaries-pieces/binaries-pieces/renderhub-itf-dev-kit-g9/ — dev kit: anatomy geografts, D-Formers, UV sets, cameras, posing. Use: character creation/texturing all projects.
@@ -13,3 +13,11 @@ User Dec 17 2026 verdict: ITF Dev Kit G9 Vol 1, Fitness Body Morph G8/8.1, Breas
 ## Queued to claim (RenderHub queue 58-79 in XXXSL RENDERHUB_QUEUE.md)
 Dev kits/morphs: ITF Merchant Morphs G8F. (ITF Dev Kit G8F landed Dec 17; Art Theory Body Morphs G9 already-owned, download owed.) Expressions: FaceShifter G8F (48 FACS). Characters+outfits+hair: Spirited Girl G9, Modern Ronin HD G9, Mother of Dragons G9, Danielle G9, Naima G9, Evelyn G9, Alia G8F, AN2 G8F, Chameleon ROse 3 G8.1. Clothing/dForce: Body Dress One G8, Sporty Suit Morphs. Poses: Moonlit Sorcery G8F. Skin/props: PinHead G9. Environment/lighting: Fantasy Street Market, G3D Portrait Light, Hot HDRI Tropical Pool, ITF Studio HDRI. Tattoos: ITF Isobel tattoos G8F.
 Each claimed pack gets: name, source URL, licence, sha256, canonical XXXSL path, project use — appended here on landing.
+
+## Wired status (Dec 17, 2026)
+- G9 morph packs (Amana, Kemel 3, Clothed Chest 14, Breast Implants 7, Samantha G9, Art Theory 158): live dials in genesis9_morphlib_v2 GLB (195 dials, XXXSL binaries-pieces/genesis9-morphlib-v2 chunks+manifest, sha256 825ed673b24f0636d18263c6d7ebec1508400c8b0b1bc28205d8a01da9dd9db8). Godot proof captures dials off/on front+side.
+- G8 morph packs (Fitness 4, Ginzyu 2, Samantha G8 2, ITF Explode Eyes/Teeth): blendshape targets on creator pilot GLB via injector, creator sliders in player_creator.json group "Genesis Packs G8". AC Breast Animation spline drives lPectoral/rPectoral, video proof.
+- TopA2: fitted piece GLB binaries-pieces/genesis9-topa2-piece/, clearance median 14.4mm min 1.0mm, body whole underneath.
+- Poses (Bride/Fashion), dev kits (ITF G8F/G9), Generation Bridge: data JSONs in XXXSL league/data/genesis_packs/; pose menu + Daz Studio 6 bridge run are named next steps, not claimed done.
+- so-real: G8 packs dial on G8 cast (Kiriko/Adri/Megami); G9 packs blocked, no G9 body, Generation Bridge route. Physics-sandbox-playground-: preset JSON landed, sliders 0..1 clip negative dials (gap), upload morphlib v2 to dial. blend-physics-playground: Diffeomorphic route, library reassembly gap. chimera-female-models: crosswalk equivalents only, DAZ morphs do not transfer into GTA save.
+- Art Theory queue 59 DONE Dec 17 with file hash 298814a7… (identical to Dec 10 landing).

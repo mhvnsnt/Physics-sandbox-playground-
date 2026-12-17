@@ -1,0 +1,609 @@
+{
+ "generated": "2026-12-17",
+ "pack": "renderhub-ac-freebie-breast-animation-g8",
+ "source_file": "small/renderhub-ac-freebie-breast-animation-g8/AC Freebie Breast Animation_G8F/data/Daz 3D/Genesis 8/Female/Morphs/After Choices/AC Freebie Breast Animations/AC_Freebie_Breast_Animation_01.dsf",
+ "dial": {
+  "id": "AC_Freebie_Breast_Animation_01-0xa7798d3",
+  "name": "AC_Freebie_Breast_Animation_01",
+  "label": "AC_Freebie_Breast_Animation_01",
+  "min": 0,
+  "max": 1,
+  "default": 0,
+  "step_size": 0.04,
+  "group": "/Morphs/After Choices/Breast/Freebie",
+  "parent": "/data/Daz%203D/Genesis%208/Female/Genesis8Female.dsf#Genesis8Female",
+  "generation": "Genesis 8 / 8.1 Female"
+ },
+ "method": "No vertex deltas. One dial 0..1 drives lPectoral/rPectoral rotation/x (degrees) through ERC TCB spline formulas; points below are the exact push [dial, degrees, tension, continuity, bias] values from the DSF. Animate dial 0->1 (loop) for one bounce cycle; interpolate with TCB spline (tcb all zero in file = default Kochanek-Bartels) or monotone/cubic interpolation of the points.",
+ "curves": {
+  "lPectoral": {
+   "output": "lPectoral:/data/Daz%203D/Genesis%208/Female/Genesis8Female.dsf#lPectoral?rotation/x",
+   "spline_points": [
+    {
+     "dial": 0,
+     "rotation_x_deg": 0,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.03333333,
+     "rotation_x_deg": 1.479608,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.06666667,
+     "rotation_x_deg": 4.65783,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.1,
+     "rotation_x_deg": 7.643764,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.1333333,
+     "rotation_x_deg": 8.546507,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.1666667,
+     "rotation_x_deg": 5.393654,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.2,
+     "rotation_x_deg": -0.7612403,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.2333333,
+     "rotation_x_deg": -6.727392,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.2666667,
+     "rotation_x_deg": -9.311516,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.3,
+     "rotation_x_deg": -7.250632,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.3333333,
+     "rotation_x_deg": -2.681568,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.3666667,
+     "rotation_x_deg": 2.080623,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.4,
+     "rotation_x_deg": 4.720886,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.4333333,
+     "rotation_x_deg": 4.417633,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.4666667,
+     "rotation_x_deg": 2.769796,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.5,
+     "rotation_x_deg": 0.3651159,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.5333333,
+     "rotation_x_deg": -2.222291,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.5666667,
+     "rotation_x_deg": -4.418306,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.6,
+     "rotation_x_deg": -5.648815,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.6333333,
+     "rotation_x_deg": -5.572707,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.6666667,
+     "rotation_x_deg": -4.546893,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.7,
+     "rotation_x_deg": -2.98172,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.7333333,
+     "rotation_x_deg": -1.286302,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.7666667,
+     "rotation_x_deg": 0.1302492,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.8,
+     "rotation_x_deg": 1.145903,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.8333333,
+     "rotation_x_deg": 2.024859,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.8666667,
+     "rotation_x_deg": 2.525329,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.9,
+     "rotation_x_deg": 2.350754,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.9333333,
+     "rotation_x_deg": 1.468391,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.9666667,
+     "rotation_x_deg": 0.4730007,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 1,
+     "rotation_x_deg": 0,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "point_count": 31,
+   "operation_sequence_tail": [
+    "push",
+    "push",
+    "spline_tcb"
+   ],
+   "peak_positive_deg": 8.546507,
+   "peak_negative_deg": -9.311516
+  },
+  "rPectoral": {
+   "output": "rPectoral:/data/Daz%203D/Genesis%208/Female/Genesis8Female.dsf#rPectoral?rotation/x",
+   "spline_points": [
+    {
+     "dial": 0,
+     "rotation_x_deg": 0,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.03333333,
+     "rotation_x_deg": 1.47869,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.06666667,
+     "rotation_x_deg": 4.654942,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.1,
+     "rotation_x_deg": 7.639024,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.1333333,
+     "rotation_x_deg": 8.541207,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.1666667,
+     "rotation_x_deg": 5.39031,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.2,
+     "rotation_x_deg": -0.7607683,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.2333333,
+     "rotation_x_deg": -6.72322,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.2666667,
+     "rotation_x_deg": -9.305742,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.3,
+     "rotation_x_deg": -7.246136,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.3333333,
+     "rotation_x_deg": -2.679905,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.3666667,
+     "rotation_x_deg": 2.079333,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.4,
+     "rotation_x_deg": 4.717958,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.4333333,
+     "rotation_x_deg": 4.414893,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.4666667,
+     "rotation_x_deg": 2.768079,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.5,
+     "rotation_x_deg": 0.3648896,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.5333333,
+     "rotation_x_deg": -2.220913,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.5666667,
+     "rotation_x_deg": -4.415566,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.6,
+     "rotation_x_deg": -5.645312,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.6333333,
+     "rotation_x_deg": -5.569252,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.6666667,
+     "rotation_x_deg": -4.544073,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.7,
+     "rotation_x_deg": -2.979871,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.7333333,
+     "rotation_x_deg": -1.285505,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.7666667,
+     "rotation_x_deg": 0.1301684,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.8,
+     "rotation_x_deg": 1.145192,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.8333333,
+     "rotation_x_deg": 2.023604,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.8666667,
+     "rotation_x_deg": 2.523763,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.9,
+     "rotation_x_deg": 2.349296,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.9333333,
+     "rotation_x_deg": 1.46748,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 0.9666667,
+     "rotation_x_deg": 0.4727074,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "dial": 1,
+     "rotation_x_deg": 0,
+     "tcb": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "point_count": 31,
+   "operation_sequence_tail": [
+    "push",
+    "push",
+    "spline_tcb"
+   ],
+   "peak_positive_deg": 8.541207,
+   "peak_negative_deg": -9.305742
+  }
+ },
+ "g9_equivalent_bones": {
+  "lPectoral": "l_pectoral",
+  "rPectoral": "r_pectoral"
+ },
+ "chimera_equivalent_bones_note": "GTA/chimera: SEC_L/R_Full_Breast, SEC_L/R_Mid_Breast, PH_L/R_Breast (REPOS_AUDIT.md) — curve is a rotation driver only, sign/axis must be re-checked on that rig."
+}
