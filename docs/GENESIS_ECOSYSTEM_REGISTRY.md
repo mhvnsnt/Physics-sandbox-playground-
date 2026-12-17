@@ -21,3 +21,7 @@ Each claimed pack gets: name, source URL, licence, sha256, canonical XXXSL path,
 - Poses (Bride/Fashion), dev kits (ITF G8F/G9), Generation Bridge: data JSONs in XXXSL league/data/genesis_packs/; pose menu + Daz Studio 6 bridge run are named next steps, not claimed done.
 - so-real: G8 packs dial on G8 cast (Kiriko/Adri/Megami); G9 packs blocked, no G9 body, Generation Bridge route. Physics-sandbox-playground-: preset JSON landed, sliders 0..1 clip negative dials (gap), upload morphlib v2 to dial. blend-physics-playground: Diffeomorphic route, library reassembly gap. chimera-female-models: crosswalk equivalents only, DAZ morphs do not transfer into GTA save.
 - Art Theory queue 59 DONE Dec 17 with file hash 298814a7… (identical to Dec 10 landing).
+
+
+## Dial expansion Dec 17 2026 (queue 80-172, showcase)
+Eirie dial showcase landed XXXSL reports/eirie-dial-showcase-2026-12-17/ (Fitness sweep video, hair colours, skin tints+texture sets). 93 free dial/complement packs queued 80-172 in XXXSL RENDERHUB_QUEUE.md with per-item wiring target; claimed packs wire same day as creator dials (G8 pilot/G9 morphlib/so-real/playgrounds/chimera crosswalk). None claimed yet - RenderHub cap spent Dec 17, other sources sign-in gated, zero files in hand, nothing marked owned from listing.
