@@ -52,3 +52,9 @@ reports/genesis-fix-2026-12-17/. Board overall ~45%, models in game ~4%.
 
 ## Wave 2 dial queue 173-241 (Dec 17 2026)
 69 more FREE Genesis 8/8.1/9 dial/complement packs queued in XXXSL RENDERHUB_QUEUE.md items 173-241, report reports/dial-hunt-wave2-2026-12-17/DIAL_HUNT_WAVE2.md in XXXSL. Claimed in hand: 0 (RenderHub cap spent Dec 17; sign-in sources need live browser). Same-day wiring rule per item. Canonical chunks+manifest land in XXXSL when claimed; this registry entry is the cross-repo pointer. Board overall ~45%, models in game ~4%.
+
+## User decision Dec 17, 2026 — Demon G9 struck, replaced
+
+- STRUCK by user Dec 17, 2026: Demon Morph for Genesis 9 (Tomasi Studios, queue 194) — never claim, never re-present. Demon Legs Morph G9 (195, sentionaut/plasma_ring, Renderosity) and Genesis 9 Horns (196, AnasSecret) are separate packs by different authors, not part of the Demon G9 pack — kept in queue.
+- REPLACEMENT queue 194: Chidinma for Genesis 8 Female (USB) — elf-inspired adult character, head/body/full/navel/nipple morphs, fibermesh brows, genitalia preset — FREE $0.00 verified Dec 17, default-capable (Genesis-base), licence: verify on claim (record only) — Listing: https://www.renderhub.com/usb/chidinma-for-genesis-8-female — Picture: https://cdn.renderhub.com/usb/chidinma-for-genesis-8-female/chidinma-for-genesis-8-female.jpg — Wire same day: G8 creator character dials + so-real G8 cast candidate, playground dial entries, chimera crosswalk.
+- Everything else in queue 60-241 approved by user Dec 17, 2026.
