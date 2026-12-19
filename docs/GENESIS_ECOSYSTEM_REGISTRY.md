@@ -86,3 +86,8 @@ Board: **~45% overall / ~4% models in game** (unchanged; no spawn/hub/match play
   correspondence unproven (p95 8.85 cm); BreastsHuge extreme at 1.0 on both G8F models.
 - Next: G8F↔G9 barycentric crosswalk validated on 95 shared SY dials; itemise G9 v2 195 ids from
   morphlib_v2 GLB; per-model topology registry; wire dial-state save/apply into creator→spawn/hub/match.
+
+## Dec 19 2026 — Danielle 65 + Naima 66 + Chameleon ROse 3 70 universal dials/characters
+- Landed XXXSL-assets overflow reports/renderhub-2026-12-19-bigthree/ (binary 16MiB chunks+MANIFEST+proof; Danielle zip 244,781,717 B sha 7577a8c4, Naima 540,614,726 B sha aff86eaf, Chameleon 305,498,431 B sha 4093d801; zip tests pass).
+- Census: Danielle G9 4 morphs (Body 20,198/Head 5,949/nails 707/lashes 2,028 deltas), 12 presets, 61 textures. Naima G9 2 morphs (Body 25,182/Head 5,629), 17 presets, 75 textures. Chameleon ROse 3 G8.1F 171 morph entries with deltas (124 G8F-body incl FBM/FHM, JCM, CTRL, AFE expression; rest outfit/hair/lash/eyepatch pieces), 189 presets, 509 textures.
+- 222 universal dial entries registered (universal_dials_bigthree.json): G9 direct any G9 model, G8F direct any G8F/G8.1F model, cross-gen via universal crosswalk, piece morphs via character ERC. Queue 65/66/70 done. Alia/AN2 duplicates hash-identical to 8c21271 swept.
