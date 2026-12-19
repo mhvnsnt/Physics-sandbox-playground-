@@ -58,3 +58,8 @@ reports/genesis-fix-2026-12-17/. Board overall ~45%, models in game ~4%.
 - STRUCK by user Dec 17, 2026: Demon Morph for Genesis 9 (Tomasi Studios, queue 194) — never claim, never re-present. Demon Legs Morph G9 (195, sentionaut/plasma_ring, Renderosity) and Genesis 9 Horns (196, AnasSecret) are separate packs by different authors, not part of the Demon G9 pack — kept in queue.
 - REPLACEMENT queue 194: Chidinma for Genesis 8 Female (USB) — elf-inspired adult character, head/body/full/navel/nipple morphs, fibermesh brows, genitalia preset — FREE $0.00 verified Dec 17, default-capable (Genesis-base), licence: verify on claim (record only) — Listing: https://www.renderhub.com/usb/chidinma-for-genesis-8-female — Picture: https://cdn.renderhub.com/usb/chidinma-for-genesis-8-female/chidinma-for-genesis-8-female.jpg — Wire same day: G8 creator character dials + so-real G8 cast candidate, playground dial entries, chimera crosswalk.
 - Everything else in queue 60-241 approved by user Dec 17, 2026.
+
+## Dec 19 2026 — Alia (68) + AN2 (69) universal dials
+- Landed XXXSL-assets overflow `8c21271` reports/renderhub-2026-12-19-alia-an2/ (chunks+manifest+proof).
+- New universal dials: g8f.alia.body (16,556 deltas), g8f.an2.body (16,556), g8f.an2.head (6,074), g8f.an2.skin set (30 textures). G8F direct any G8F model; G9/other via universal crosswalk pipeline.
+- Queue 67 Evelyn owned done 0 slots; 68/69 done. 65 Danielle/66 Naima/70 Chameleon downloads running, NOT owned.
