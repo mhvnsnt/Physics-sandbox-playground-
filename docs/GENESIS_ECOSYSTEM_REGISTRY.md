@@ -63,3 +63,26 @@ reports/genesis-fix-2026-12-17/. Board overall ~45%, models in game ~4%.
 - Landed XXXSL-assets overflow `8c21271` reports/renderhub-2026-12-19-alia-an2/ (chunks+manifest+proof).
 - New universal dials: g8f.alia.body (16,556 deltas), g8f.an2.body (16,556), g8f.an2.head (6,074), g8f.an2.skin set (30 textures). G8F direct any G8F model; G9/other via universal crosswalk pipeline.
 - Queue 67 Evelyn owned done 0 slots; 68/69 done. 65 Danielle/66 Naima/70 Chameleon downloads running, NOT owned.
+
+## Universal dials wave — Dec 19, 2026 (landed)
+
+Board: **~45% overall / ~4% models in game** (unchanged; no spawn/hub/match play proof in this wave).
+
+- Canonical landing: `mhvnsnt/XXXSL-assets` `reports/universal-dials-2026-12-19/` — universal dial
+  registry (718 entries: G8F 278 / G8M 200 / G9 215 / G9Eyes 8 / G9Eyelashes 1 / any-tint 16),
+  topology census (63 audited GLBs), CROSSWALK.md, CREATOR_SAVE_FORMAT.md + dial_state schema/example,
+  wave A + wave B reports, proof sheets + Kiriko ramp mp4s, chunk manifest.
+- `Kiriko-universal-dials.glb` 84,594,132 B sha256
+  `7ca8e2f84bf0b41b1b32239f2dffbfac805eefedb2ee262ef698b44a41f2b7a8` — body 414→865 targets
+  (254 pack dials + 197 cross-gen `xgen81_*`), panty/brows/lashes/mask follow the 254.
+  Chunked base64 (5 chunks, ~24 MB each) in overflow; also chunked in `mhvnsnt/so-real`.
+- `SpiritedGirl-G9-universal-dials.glb` 9,611,476 B sha256
+  `57da390cebfec07a827e5b183b58c8262530aec2af91330da2576854ec0195e5` — real G9 character body,
+  197 body + 8 eyes + 1 lashes = 206 pack81 targets, direct topology. Chunked base64 (1 chunk) in overflow.
+- Reassembly + per-chunk hashes: `CHUNKS_MANIFEST.json` in the overflow landing dir.
+- Defects carried, exact: Kiriko hair has 0 targets / does not follow any dial; Kiriko
+  FaceShifter dials (MouthSmile+JawOpen) pilot-grade — teeth/tongue distort; G9 Spirited Girl
+  bald, body-only (no hair/outfit/skeleton, plain eye material); cross-gen `xgen81_*` arms/hands
+  correspondence unproven (p95 8.85 cm); BreastsHuge extreme at 1.0 on both G8F models.
+- Next: G8F↔G9 barycentric crosswalk validated on 95 shared SY dials; itemise G9 v2 195 ids from
+  morphlib_v2 GLB; per-model topology registry; wire dial-state save/apply into creator→spawn/hub/match.
