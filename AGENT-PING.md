@@ -18,3 +18,7 @@ this repo, do this now:
 6. Report any blocker plainly in your chat instead of stopping silent.
 7. Report counts with percentages: in-repo / needs-Mars-input /
    still-owed.
+
+Update 2026-12-20: the no-deletion guard now runs on GitHub's
+hosted runner (ubuntu-latest); there is no self-hosted runner
+registered for this repo, so do not switch it back.
