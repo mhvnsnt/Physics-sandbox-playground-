@@ -1,0 +1,27 @@
+{
+  "duration": 3.0,
+  "width": 320,
+  "height": 240,
+  "fps_native": 60.0,
+  "fps_used": 60.0,
+  "codec": "h264",
+  "frames_extracted": 180,
+  "frame_interval_s": 0.0167,
+  "per_second": [
+    {
+      "second": 0,
+      "mean_motion": 1.809,
+      "max_motion": 2.58
+    },
+    {
+      "second": 1,
+      "mean_motion": 1.712,
+      "max_motion": 1.987
+    },
+    {
+      "second": 2,
+      "mean_motion": 1.883,
+      "max_motion": 2.135
+    }
+  ]
+}
